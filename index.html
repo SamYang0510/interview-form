@@ -194,10 +194,10 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
   <div class="card">
     <label class="field"><span class="lab">最高學歷</span><input type="text" id="f_school" data-k="school" placeholder="學校名稱"></label>
     <label class="field"><span class="lab">科系</span><input type="text" id="f_major" data-k="major"></label>
-    <div class="field"><span class="lab">畢業狀態</span><div class="opts" data-k="grad" data-opts="畢業|肄業"></div></div>
+    <div class="field"><span class="lab">畢業狀態</span><div class="opts" data-k="grad" data-opts="畢業|肄業|在學中"></div></div>
   </div>
   <div class="card">
-    <label class="field"><span class="lab">期望待遇</span><input type="text" id="f_salary" data-k="salary" placeholder="例：月薪 32,000 或 時薪 200"></label>
+    <label class="field"><span class="lab">期望待遇</span><input type="text" id="f_salary" data-k="salary" placeholder="例：月薪 30,900 或 時薪 205"></label>
     <label class="field"><span class="lab">希望服務門市</span><input type="text" id="f_store" data-k="store"></label>
     <div class="field"><span class="lab">能否配合加班</span><div class="opts" data-k="overtime" data-opts="是|否"></div></div>
     <label class="field"><span class="lab">可接受通勤時間</span><input type="text" id="f_commuteTime" data-k="commuteTime" placeholder="例：30 分鐘內"></label>
@@ -871,7 +871,7 @@ function page1(P, s) {
   label(R(7, 10, y, h), "e-mail"); value(R(10, 17, y, h), s.email, { size: 12.5 }); y += h;
   label(R(0, 2, y, h), "最高學歷"); value(R(2, 6, y, h), s.school, { size: 12.5 });
   label(R(6, 7, y, h), "科系"); value(R(7, 12, y, h), s.major, { size: 12.5 });
-  fl(R(12, 17, y, h), [cb(s.grad === "畢業", "畢業", 22), cb(s.grad === "肄業", "肄業")], { align: "c", size: 12 }); y += h;
+  fl(R(12, 17, y, h), [cb(s.grad === "畢業", "畢業", 16), cb(s.grad === "肄業", "肄業", 16), cb(s.grad === "在學中", "在學中")], { align: "c", size: 12 }); y += h;
   h = 46;
   label(R(0, 2, y, h), "期望待遇"); value(R(2, 6, y, h), s.salary, { size: 12.5 });
   fl(R(6, 12, y, h), ["手機：", { v: s.mobile, u: false }, "\n", "市話：", { v: s.tel, u: false }], { size: 12 });
