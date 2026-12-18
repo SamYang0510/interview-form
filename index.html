@@ -127,7 +127,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 .consent{font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-line;margin:0}
 .req{color:var(--stamp);font-weight:700;margin-left:3px}
 .field.bad > .lab{color:var(--stamp)}
-.field.bad input,.field.bad .opt{border-color:var(--stamp)}
+.field.bad input,.field.bad select,.field.bad .opt{border-color:var(--stamp)}
 .need{margin:0 auto;padding-top:10px;font-size:14px;font-weight:600;color:var(--stamp)}
 
 /* 完成畫面 */
@@ -175,7 +175,13 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
     </div>
     <label class="field"><span class="lab">姓名</span><input type="text" id="f_name" data-k="name" autocomplete="name"></label>
     <label class="field"><span class="lab">應徵職務</span><input type="text" id="f_position" data-k="position" placeholder="例：門市正職人員"></label>
-    <div class="field"><span class="lab">是否年滿 18 歲</span><div class="opts" data-k="age18" data-opts="是|否"></div></div>
+    <div class="field"><span class="lab">生日</span>
+      <div class="row" style="grid-template-columns:1.3fr 1fr 1fr">
+        <select id="f_birthY" data-k="birthY" aria-label="生日 年"></select>
+        <select id="f_birthM" data-k="birthM" aria-label="生日 月"></select>
+        <select id="f_birthD" data-k="birthD" aria-label="生日 日"></select>
+      </div>
+      <span class="hint" id="ageOut"></span></div>
   </div>
   <div class="card">
     <div class="row">
@@ -183,7 +189,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
       <label class="field"><span class="lab">市話</span><input type="tel" id="f_tel" data-k="tel" inputmode="tel"></label>
     </div>
     <label class="field"><span class="lab">e-mail</span><input type="email" id="f_email" data-k="email" inputmode="email" autocomplete="email" autocapitalize="off"></label>
-    <label class="field"><span class="lab">通訊地址</span><input type="text" id="f_address" data-k="address" autocomplete="street-address"></label>
+    <label class="field"><span class="lab">居住地址</span><input type="text" id="f_address" data-k="address" autocomplete="street-address"></label>
   </div>
   <div class="card">
     <label class="field"><span class="lab">最高學歷</span><input type="text" id="f_school" data-k="school" placeholder="學校名稱"></label>
@@ -408,12 +414,19 @@ const CONSENT = "本人確認本表所填資料均屬實；如有不實，公司
 /* 必填欄位：欄位代號 → [所在步驟, 名稱] */
 const REQUIRED = {
   interviewDate: [0, "面試日期"], interviewTime: [0, "面試時間"],
-  name: [0, "姓名"], position: [0, "應徵職務"], age18: [0, "是否年滿 18 歲"], mobile: [0, "手機"], school: [0, "最高學歷"],
+  name: [0, "姓名"], position: [0, "應徵職務"], birth: [0, "生日"], mobile: [0, "手機"], address: [0, "居住地址"], school: [0, "最高學歷"],
   workType: [1, "工作型態"], shifts: [1, "可排班別"], noSmoke: [4, "禁菸可否配合"], healthCheck: [4, "體檢可否配合"]
 };
-const filled = k => { const v = state[k]; return Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== ""; };
+/* 生日 → 年齡（以今天計算）；日期不完整回傳 null，不存在的日期回傳 {bad:true} */
+function birthInfo(s) {
+  const y = +s.birthY, m = +s.birthM, d = +s.birthD; if (!y || !m || !d) return null;
+  const dt = new Date(y, m - 1, d), t = new Date(); if (dt.getMonth() !== m - 1 || dt > t) return { bad: true };
+  let age = t.getFullYear() - y; if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) age--;
+  return { age, text: `${y}/${pad2(m)}/${pad2(d)}` };
+}
+const filled = k => { if (k === "birth") { const b = birthInfo(state); return !!b && !b.bad; } const v = state[k]; return Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== ""; };
 const missing = step => Object.keys(REQUIRED).filter(k => REQUIRED[k][0] === step && !filled(k));
-const fieldOf = k => document.querySelector(`#form [data-k="${k}"]`)?.closest(".field");
+const fieldOf = k => document.querySelector(`#form [data-k="${k === "birth" ? "birthY" : k}"]`)?.closest(".field");
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 10);   // 10:00 到 22:00，每格一小時
 const SLOTKEYS = ["wdSlots", "weSlots"];
@@ -426,7 +439,7 @@ function ranges(arr) {       // [10,11,12,17,18] → "10:00~13:00、17:00~19:00"
 const newJob = () => ({ fromY: "", fromM: "", toY: "", toM: "", current: false, yrs: "", mos: "", company: "", dept: "", title: "", monthly: "", yearly: "", bossName: "", bossTitle: "", bossTel: "" });
 function blank() {
   const s = {
-    step: 0, interviewDate: today(), interviewTime: "", name: "", position: "", age18: "", email: "", school: "", major: "", grad: "", salary: "",
+    step: 0, interviewDate: today(), interviewTime: "", name: "", position: "", age18: "", birthY: "", birthM: "", birthD: "", email: "", school: "", major: "", grad: "", salary: "",
     mobile: "", tel: "", store: "", address: "", overtime: "", commuteTime: "",
     workType: [], workTypeOther: "", shifts: [], commute: [], cond: [], condNote: "",
     jobs: [newJob()], contactBoss: "", skills: "", langOther: "",
@@ -463,6 +476,11 @@ function buildStatic() {
     b.addEventListener("click", () => go(i));
     $("steps").append(b);
   });
+  // 生日選單
+  { const y = new Date().getFullYear(); let h = '<option value="">　　年</option>';
+    for (let i = y - 10; i >= 1940; i--) h += `<option value="${i}">${i} 年</option>`; $("f_birthY").innerHTML = h;
+    h = '<option value="">　月</option>'; for (let i = 1; i <= 12; i++) h += `<option value="${i}">${i} 月</option>`; $("f_birthM").innerHTML = h;
+    h = '<option value="">　日</option>'; for (let i = 1; i <= 31; i++) h += `<option value="${i}">${i} 日</option>`; $("f_birthD").innerHTML = h; }
   // 級別選單
   document.querySelectorAll("select[data-levels]").forEach(sel => {
     for (const v of ["", "甲", "乙", "丙", "單一"]) { const o = document.createElement("option"); o.value = v; o.textContent = v ? v + "級" : "未填"; sel.append(o); }
@@ -597,6 +615,8 @@ function refresh() {
     for (const h of HOURS) $(`slot_${key}_${h}`).setAttribute("aria-pressed", String(state[key].includes(h)));
     $(key + "Sum").textContent = state[key].length ? "已選：" + ranges(state[key]) : "尚未選擇";
   }
+  { const b = birthInfo(state);
+    $("ageOut").textContent = !b ? "選好生日後會自動算出年齡。" : b.bad ? "這個日期不存在或還沒到，請重新選擇。" : `${b.age} 歲（${b.age >= 18 ? "已" : "未"}滿 18 歲）`; }
   const len = [...(state.intro || "")].length, cnt = $("introCount");
   cnt.textContent = `${len} / 100`; cnt.classList.toggle("over", len > 100);
   $("sigHint").hidden = !!state.signature;
@@ -643,7 +663,7 @@ function wire() {
       if (/^(from|to)[YM]$/.test(key)) tenure(+i);
       save(); return;
     }
-    if (el.dataset.k && !el.hasAttribute("data-opts")) { state[el.dataset.k] = el.value; save(); if (el.dataset.k === "intro" || el.dataset.k in REQUIRED) refresh(); }
+    if (el.dataset.k && !el.hasAttribute("data-opts")) { state[el.dataset.k] = el.value; save(); if (el.dataset.k === "intro" || el.dataset.k in REQUIRED || /^birth/.test(el.dataset.k)) refresh(); }
   };
   form.addEventListener("input", onField); form.addEventListener("change", onField);
   form.addEventListener("click", e => {
@@ -846,7 +866,8 @@ function page1(P, s) {
   h = 36;
   label(R(0, 2, y, h), "姓 名"); value(R(2, 7, y, h), s.name, { size: 15 });
   label(R(7, 11, y, h), "應徵職務"); value(R(11, 17, y, h), s.position); y += h;
-  label(R(0, 2, y, h), "是否年滿18歲"); fl(R(2, 7, y, h), [cb(s.age18 === "是", "是", 26), cb(s.age18 === "否", "否")], { align: "c", size: 12 });
+  { const b = birthInfo(s); label(R(0, 2, y, h), "生日");
+    value(R(2, 7, y, h), b && !b.bad ? `${b.text}（${b.age} 歲${b.age < 18 ? "，未滿 18" : ""}）` : "", { size: 12.5 }); }
   label(R(7, 10, y, h), "e-mail"); value(R(10, 17, y, h), s.email, { size: 12.5 }); y += h;
   label(R(0, 2, y, h), "最高學歷"); value(R(2, 6, y, h), s.school, { size: 12.5 });
   label(R(6, 7, y, h), "科系"); value(R(7, 12, y, h), s.major, { size: 12.5 });
@@ -856,7 +877,7 @@ function page1(P, s) {
   fl(R(6, 12, y, h), ["手機：", { v: s.mobile, u: false }, "\n", "市話：", { v: s.tel, u: false }], { size: 12 });
   fl(R(12, 17, y, h), ["希望服務門市：", { v: s.store, u: false }], { size: 12 }); y += h;
   h = 27;
-  label(R(0, 2, y, h * 2), "通訊地址"); value(R(2, 8, y, h * 2), s.address, { size: 12.5, align: "l", pad: 6 });
+  label(R(0, 2, y, h * 2), "居住地址"); value(R(2, 8, y, h * 2), s.address, { size: 12.5, align: "l", pad: 6 });
   fl(R(8, 17, y, h), ["能否配合加班", { gap: 28 }, cb(s.overtime === "是", "是", 26), cb(s.overtime === "否", "否")], { size: 12 });
   fl(R(8, 17, y + h, h), ["可接受通勤時間：", { v: s.commuteTime, u: false }], { size: 12 }); y += h * 2;
   // 工作型態等四組
