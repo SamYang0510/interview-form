@@ -107,6 +107,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 .rate > span{font-size:15px}
 .cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .quick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.mini[aria-pressed=true]{background:var(--pen-soft);border-color:var(--pen);color:var(--pen);font-weight:600}
 .mini{min-height:36px;padding:4px 12px;border:1px solid var(--rule);border-radius:18px;background:var(--sheet);cursor:pointer;font-size:14px}
 
 .btn{min-height:48px;padding:10px 18px;border:1.5px solid var(--ink);border-radius:8px;background:var(--sheet);cursor:pointer;font-weight:600}
@@ -242,7 +243,9 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 <section class="step" data-title="技能與證照" hidden>
   <h2>技能與證照</h2>
   <div class="card">
-    <label class="field"><span class="lab">工作技能或證照</span><textarea id="f_skills" data-k="skills" rows="3" style="min-height:84px" placeholder="例：吧檯飲品製作、收銀結帳、丙級中餐證照"></textarea></label>
+    <label class="field"><span class="lab">工作經驗之技能或證照</span><textarea id="f_skills" data-k="skills" rows="4" style="min-height:108px" placeholder="例：外場服務、收銀結帳、吧檯飲品製作、內場備料、食材盤點、丙級中餐證照、機車駕照"></textarea></label>
+    <div class="field"><span class="hint">常見項目，點一下加入、再點一下移除；沒列到的可以直接在上面打字補充。</span>
+      <div class="opts" id="skillTags" role="group" aria-label="常見技能與證照"></div></div>
   </div>
   <h3>語文能力</h3>
   <div id="langs" class="step"></div>
@@ -438,6 +441,9 @@ function ranges(arr) {       // [10,11,12,17,18] → "10:00~13:00、17:00~19:00"
   return out.join("、");
 }
 
+const SKILL_TAGS = ["外場服務", "點餐帶位", "訂位接待", "收銀結帳", "POS 操作", "外送平台接單", "吧檯飲品製作", "咖啡沖煮", "內場備料", "煎台／炸台", "中式烹調", "西式烹調", "烘焙製作", "洗碗清潔", "食材盤點", "叫貨進貨", "開店／打烊", "客訴處理", "排班管理", "新人訓練", "丙級中餐證照", "丙級西餐證照", "丙級烘焙證照", "丙級飲料調製證照", "食品衛生講習", "機車駕照", "汽車駕照"];
+const skillList = () => String(state.skills || "").split(/[、，,\n]/).map(t => t.trim()).filter(Boolean);
+
 const newJob = () => ({ fromY: "", fromM: "", toY: "", toM: "", current: false, yrs: "", mos: "", company: "", dept: "", title: "", monthly: "", yearly: "", bossName: "", bossTitle: "", bossTel: "" });
 function blank() {
   const s = {
@@ -523,6 +529,8 @@ function buildStatic() {
       const box = document.createElement("i"), sp = document.createElement("span"); sp.textContent = o; b.append(box, sp); g.append(b);
     });
   });
+  // 技能快選
+  SKILL_TAGS.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "mini"; b.id = "skill_" + i; b.dataset.skill = t; b.textContent = t; b.setAttribute("aria-pressed", "false"); $("skillTags").append(b); });
   // 排班時段
   for (const key of SLOTKEYS) for (const h of HOURS) {
     const b = document.createElement("button"); b.type = "button"; b.className = "slot"; b.id = `slot_${key}_${h}`; b.dataset.h = h;
@@ -619,6 +627,7 @@ function refresh() {
   }
   { const b = birthInfo(state);
     $("ageOut").textContent = !b ? "選好生日後會自動算出年齡。" : b.bad ? "這個日期不存在或還沒到，請重新選擇。" : `${b.age} 歲（${b.age >= 18 ? "已" : "未"}滿 18 歲）`; }
+  { const have = skillList(); SKILL_TAGS.forEach((t, i) => $("skill_" + i).setAttribute("aria-pressed", String(have.includes(t)))); }
   const len = [...(state.intro || "")].length, cnt = $("introCount");
   cnt.textContent = `${len} / 100`; cnt.classList.toggle("over", len > 100);
   $("sigHint").hidden = !!state.signature;
@@ -665,7 +674,7 @@ function wire() {
       if (/^(from|to)[YM]$/.test(key)) tenure(+i);
       save(); return;
     }
-    if (el.dataset.k && !el.hasAttribute("data-opts")) { state[el.dataset.k] = el.value; save(); if (el.dataset.k === "intro" || el.dataset.k in REQUIRED || /^birth/.test(el.dataset.k)) refresh(); }
+    if (el.dataset.k && !el.hasAttribute("data-opts")) { state[el.dataset.k] = el.value; save(); if (el.dataset.k === "intro" || el.dataset.k === "skills" || el.dataset.k in REQUIRED || /^birth/.test(el.dataset.k)) refresh(); }
   };
   form.addEventListener("input", onField); form.addEventListener("change", onField);
   form.addEventListener("click", e => {
@@ -674,6 +683,7 @@ function wire() {
     if (t.dataset.cur) { const j = state.jobs[+t.dataset.cur]; j.current = !j.current; if (j.current) { j.toY = ""; j.toM = ""; } tenure(+t.dataset.cur); renderJobs(); save(); return; }
     if (t.dataset.slotall) { state[t.dataset.slotall] = [...HOURS]; refresh(); save(); return; }
     if (t.dataset.slotnone) { state[t.dataset.slotnone] = []; refresh(); save(); return; }
+    if (t.dataset.skill) { const a = skillList(), i = a.indexOf(t.dataset.skill); if (i >= 0) a.splice(i, 1); else a.push(t.dataset.skill); state.skills = a.join("、"); refresh(); save(); return; }
     if (t.dataset.fill) { const [l, v] = t.dataset.fill.split(":"); for (const [k] of LSKILL) state[`lang_${l}_${k}`] = v; refresh(); save(); return; }
     if (t.dataset.r) { const i = state.rank.indexOf(t.dataset.r); if (i >= 0) state.rank.splice(i, 1); else state.rank.push(t.dataset.r); refresh(); save(); return; }
     if (t.classList.contains("opt") && t.parentElement.dataset.k) {
@@ -928,7 +938,7 @@ function page1(P, s) {
   label(R(0, 7, y, h), "本公司可否與您前主管(或現在)聯絡?", { size: 11.5 });
   fl(R(7, 17, y, h), [cb(s.contactBoss === "可以", "可以", 20), cb(s.contactBoss === "不可", "不可", 22), "(本公司於閣下同意後才聯絡。)"], { size: 12, pad: 10 }); y += h;
   h = 62;
-  label(R(0, 2, y, h), "工作技能\n或證照"); value(R(2, 17, y, h), s.skills, { size: 12.5, align: "l", pad: 8, lh: 1.4 }); y += h;
+  label(R(0, 2, y, h), "工作經驗之\n技能或證照", { size: 11 }); value(R(2, 17, y, h), s.skills, { size: 12.5, align: "l", pad: 8, lh: 1.4 }); y += h;
   // 語文能力
   h = 80;
   label(R(0, 2, y, h), "語文能力");
