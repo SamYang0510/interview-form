@@ -70,8 +70,8 @@ h3{margin:0;font-size:15px;font-weight:700}
 .hint{font-size:13px;color:var(--muted);font-weight:400}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row.three{grid-template-columns:1fr 1fr 1fr}
-.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.slot{min-width:0;min-height:44px;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:13.5px;font-variant-numeric:tabular-nums}
+.slots{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.slot{min-width:0;min-height:44px;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:12.5px;font-variant-numeric:tabular-nums}
 .slot[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:var(--on-pen);font-weight:700}
 .lrow{display:grid;grid-template-columns:4.4em 1fr 1fr;gap:10px;align-items:center}
 .auto{grid-column:2 / 4;min-height:46px;display:flex;align-items:center;padding:10px 12px;border:1px dashed var(--rule);border-radius:6px;color:var(--pen);font-variant-numeric:tabular-nums}
@@ -103,7 +103,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 .opts.seg .opt[aria-pressed=true]{background:var(--pen);color:var(--on-pen);font-weight:700}
 
 .rate{display:grid;grid-template-columns:3.4em 1fr;align-items:center;gap:8px 10px}
-.rate.wide{grid-template-columns:7.2em 1fr}
+.rate.wide{grid-template-columns:8.8em 1fr}
 .rate > span{font-size:15px}
 .cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .quick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
@@ -249,17 +249,20 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
   </div>
   <h3>語文能力</h3>
   <div id="langs" class="step"></div>
-  <h3>電腦技能</h3>
-  <div class="card"><div class="rate wide" id="pc"></div></div>
+  <h3>特殊技能</h3>
+  <div class="card"><div class="rate wide" id="sp"></div></div>
   <h3>專業證照</h3>
   <div class="card">
-    <div class="opts" data-k="certs" data-multi data-opts="電腦軟體應用|TQC WORD|TQC EXCEL|MOS WORD|MOS EXCEL|Photoshop|Illustrator|InDesign|AutoCAD|視覺傳達設計|會計事務|餐旅服務技術士|西餐烹調技術士|中餐烹調技術士|烘焙食品技術士|其他"></div>
-    <label class="field" data-if="certs:電腦軟體應用"><span class="lab">電腦軟體應用 級別</span><select id="f_lv_pc" data-k="lv_pc" data-levels></select></label>
-    <label class="field" data-if="certs:餐旅服務技術士"><span class="lab">餐旅服務技術士 級別</span><select id="f_lv_hosp" data-k="lv_hosp" data-levels></select></label>
-    <label class="field" data-if="certs:西餐烹調技術士"><span class="lab">西餐烹調技術士 級別</span><select id="f_lv_west" data-k="lv_west" data-levels></select></label>
-    <label class="field" data-if="certs:中餐烹調技術士"><span class="lab">中餐烹調技術士 級別</span><select id="f_lv_chi" data-k="lv_chi" data-levels></select></label>
-    <label class="field" data-if="certs:烘焙食品技術士"><span class="lab">烘焙食品技術士 級別</span><select id="f_lv_bake" data-k="lv_bake" data-levels></select></label>
-    <label class="field" data-if="certs:其他"><span class="lab">其他證照名稱</span><input type="text" id="f_certOther" data-k="certOther"></label>
+    <label class="field"><span class="lab">證照名稱與級別<br><span class="hint">有的話請直接打字；沒有可以留空。</span></span><textarea id="f_certText" data-k="certText" rows="3" placeholder="例：丙級中餐烹調技術士、丙級烘焙食品技術士、TQC Excel、MOS Word、Photoshop ACP"></textarea></label>
+  </div>
+  <h3>AI 使用經驗</h3>
+  <div class="card">
+    <div class="field"><span class="lab">用過哪些 AI 工具？<span class="hint">（可複選，沒用過可以不選）</span></span>
+      <div class="opts" data-k="aiUsed" data-multi data-opts="ChatGPT|Claude|Gemini|Grok"></div></div>
+    <div class="field" data-if="aiUsed:ChatGPT"><span class="lab">ChatGPT 用過的功能<span class="hint">（可複選）</span></span><div class="opts" data-k="ai_chatgpt" data-multi data-opts="文字問答|文案寫作|圖片生成|語音對話|檔案分析|深入研究|寫程式|自訂 GPT"></div></div>
+    <div class="field" data-if="aiUsed:Claude"><span class="lab">Claude 用過的功能<span class="hint">（可複選）</span></span><div class="opts" data-k="ai_claude" data-multi data-opts="文字問答|文案寫作|檔案分析|Artifacts|Projects|深入研究|寫程式|Claude Code"></div></div>
+    <div class="field" data-if="aiUsed:Gemini"><span class="lab">Gemini 用過的功能<span class="hint">（可複選）</span></span><div class="opts" data-k="ai_gemini" data-multi data-opts="文字問答|文案寫作|圖片生成|影片生成|檔案分析|深入研究|Google 文件整合|Gems"></div></div>
+    <div class="field" data-if="aiUsed:Grok"><span class="lab">Grok 用過的功能<span class="hint">（可複選）</span></span><div class="opts" data-k="ai_grok" data-multi data-opts="文字問答|文案寫作|圖片生成|語音對話|即時搜尋|深入搜尋"></div></div>
   </div>
 </section>
 
@@ -294,7 +297,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
     </div>
   </div>
   <div class="card">
-    <span class="lab">可以排班的時間<br><span class="hint">每一格是一小時，例如 10:00 代表 10:00 到 11:00。點一下選取，再點一下取消；也可以按住橫向滑過，一次選一排。</span></span>
+    <span class="lab">可以排班的時間<br><span class="hint">把可以上班的時間都點起來，例如 10:00 到 14:00 可以，就從 10:00 點到 14:00。再點一下取消；也可以按住橫向滑過，一次選一排。</span></span>
     <div class="field">
       <div class="cardhead"><span class="lab">平日</span><span class="quick"><button type="button" class="mini" id="wdAll" data-slotall="wdSlots">全選</button><button type="button" class="mini" id="wdNone" data-slotnone="wdSlots">清除</button></span></div>
       <div class="slots" id="wdSlots" data-slots="wdSlots" role="group" aria-label="平日可排班時段"></div>
@@ -307,7 +310,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
     </div>
   </div>
   <div class="card">
-    <div class="field"><span class="lab">您喜歡自己的個性嗎？</span><div class="opts" data-k="likeSelf" data-opts="喜歡|不喜歡|兩者皆非"></div></div>
+    <div class="field"><span class="lab">您喜歡自己的個性嗎？</span><div class="opts" data-k="likeSelf" data-opts="喜歡|尚可|不喜歡|兩者皆非"></div></div>
     <div class="field"><span class="lab">您認為哪一項特質對服務業最重要？<span class="hint">（選一項）</span></span>
       <div class="opts" data-k="trait" data-opts="A.對人親切|B.個性開朗|C.說話有禮貌|D.率直"></div></div>
     <div class="field"><span class="lab">如果有機會，您會希望朝哪方面發展多職能？</span>
@@ -366,8 +369,8 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 
 <!-- 完成 -->
 <section class="step" id="result" hidden>
-  <h2>表格完成了</h2>
-  <p class="lede">已經排成和紙本一樣的兩頁 A4。先存檔，再拿去列印。</p>
+  <h2>下載 PDF 至列印</h2>
+  <p class="lede">表格完成了，已經排成和紙本一樣的兩頁 A4。先下載存檔，再拿去列印。</p>
   <div class="actions">
     <button type="button" class="btn primary" id="btnPdf" hidden>下載 PDF（A4 兩頁）</button>
     <button type="button" class="btn" id="btnShare" hidden>傳送檔案到 LINE 或其他 App</button>
@@ -412,9 +415,10 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.
 const MAX_JOBS = 5;
 const LANGS = [["zh", "中文"], ["en", "英文"], ["ot", "其他語言"]];
 const LSKILL = [["l", "聽"], ["s", "說"], ["r", "讀"], ["w", "寫"]];
-const PCS = [["art", "美工繪圖"], ["web", "網頁編輯"], ["excel", "Excel製表"], ["word", "Word文書處理"], ["net", "網管經驗"]];
-const RANKS = ["個人成長", "團隊和諧", "顧客滿意", "公司收入", "作業品質"];
-const CONSENT = "本人確認本表所填資料均屬實；如有不實，公司得依法處理。\n牧石餐飲（下稱公司）基於招募及人事管理之目的，蒐集、處理及利用您於本表填寫之個人資料（識別、聯絡、學經歷及工作條件等），\n於招募期間及錄取後之僱傭關係存續期間，在中華民國境內供公司招募及人事作業使用。\n您得依個人資料保護法向公司請求查詢、閱覽、補充或更正、製給複製本、停止蒐集處理利用或刪除您的個人資料。\n本表各欄位得自由選擇是否填寫；惟未提供聯絡方式及學經歷等必要資料，公司可能無法完成應徵評估。\n*未獲錄用者，本表自填表日起一年內銷毀。";
+const SPS = [["ai", "AI Vibe Coding"], ["art", "設計美工繪圖"], ["sheet", "Google Sheet 製表"], ["doc", "各項文書處理"], ["admin", "行政業務"]];
+const AIS = [["ChatGPT", "ai_chatgpt"], ["Claude", "ai_claude"], ["Gemini", "ai_gemini"], ["Grok", "ai_grok"]];
+const RANKS = ["個人成長", "團隊和諧", "顧客滿意", "薪資收入", "工作品質"];
+const CONSENT = "本人確認本表所填資料均屬實；如有不實，公司得依法處理。\n本公司基於招募及人事管理之目的，蒐集、處理及利用您於本表填寫之個人資料（識別、聯絡、學經歷及工作條件等），\n於招募期間及錄取後之僱傭關係存續期間，在中華民國境內供公司招募及人事作業使用。\n您得依個人資料保護法向公司請求查詢、閱覽、補充或更正、製給複製本、停止蒐集處理利用或刪除您的個人資料。\n本表各欄位得自由選擇是否填寫；惟未提供聯絡方式及學經歷等必要資料，公司可能無法完成應徵評估。\n*線上表單不會留存紀錄，列印繳交後正本，自填表日起一年內自動銷毀。";
 
 /* 必填欄位：欄位代號 → [所在步驟, 名稱] */
 const REQUIRED = {
@@ -433,11 +437,11 @@ const filled = k => { if (k === "birth") { const b = birthInfo(state); return !!
 const missing = step => Object.keys(REQUIRED).filter(k => REQUIRED[k][0] === step && !filled(k));
 const fieldOf = k => document.querySelector(`#form [data-k="${k === "birth" ? "birthY" : k}"]`)?.closest(".field");
 
-const HOURS = Array.from({ length: 12 }, (_, i) => i + 10);   // 10:00 到 22:00，每格一小時
+const HOURS = Array.from({ length: 13 }, (_, i) => i + 10);   // 10:00 到 22:00，每格是一個整點
 const SLOTKEYS = ["wdSlots", "weSlots"];
-function ranges(arr) {       // [10,11,12,17,18] → "10:00~13:00、17:00~19:00"
+function ranges(arr) {       // [10,11,12,13,17,18] → "10:00~13:00、17:00~18:00"；單獨一個整點就只寫那個時間
   const a = [...new Set(arr || [])].sort((x, y) => x - y), out = [];
-  for (let i = 0; i < a.length; i++) { let j = i; while (a[j + 1] === a[j] + 1) j++; out.push(`${pad2(a[i])}:00~${pad2(a[j] + 1)}:00`); i = j; }
+  for (let i = 0; i < a.length; i++) { let j = i; while (a[j + 1] === a[j] + 1) j++; out.push(j > i ? `${pad2(a[i])}:00~${pad2(a[j])}:00` : `${pad2(a[i])}:00`); i = j; }
   return out.join("、");
 }
 
@@ -451,14 +455,14 @@ function blank() {
     mobile: "", tel: "", store: "", address: "", overtime: "", commuteTime: "",
     workType: [], workTypeOther: "", shifts: [], commute: [], cond: [], condNote: "",
     jobs: [newJob()], contactBoss: "", skills: "", langOther: "",
-    certs: [], lv_pc: "", lv_hosp: "", lv_west: "", lv_chi: "", lv_bake: "", certOther: "",
+    certText: "", aiUsed: [], ai_chatgpt: [], ai_claude: [], ai_gemini: [], ai_grok: [], slotV: 2,
     intro: "", noSmoke: "", workedBefore: "", workedBeforeNote: "", relatives: "", relativesNote: "", healthCheck: "",
     titleA: "", titleB: "", wdFrom: "", wdTo: "", weFrom: "", weTo: "", wdSlots: [], weSlots: [], likeSelf: "", trait: "", career: [], rank: [],
     study: "", studyN: "", studyUnit: "個月", studyWhat: "", employed: "", noticeDays: "", refCheck: "", refTel: "", refCompany: "",
     field: "", fieldReason: "", startDate: "", signature: "", fillDate: today()
   };
   for (const [l] of LANGS) for (const [k] of LSKILL) s[`lang_${l}_${k}`] = "";
-  for (const [p] of PCS) s[`pc_${p}`] = "";
+  for (const [p] of SPS) s[`sp_${p}`] = "";
   return s;
 }
 let state = blank();
@@ -489,10 +493,6 @@ function buildStatic() {
     for (let i = y - 10; i >= 1940; i--) h += `<option value="${i}">${i} 年</option>`; $("f_birthY").innerHTML = h;
     h = '<option value="">　月</option>'; for (let i = 1; i <= 12; i++) h += `<option value="${i}">${i} 月</option>`; $("f_birthM").innerHTML = h;
     h = '<option value="">　日</option>'; for (let i = 1; i <= 31; i++) h += `<option value="${i}">${i} 日</option>`; $("f_birthD").innerHTML = h; }
-  // 級別選單
-  document.querySelectorAll("select[data-levels]").forEach(sel => {
-    for (const v of ["", "甲", "乙", "丙", "單一"]) { const o = document.createElement("option"); o.value = v; o.textContent = v ? v + "級" : "未填"; sel.append(o); }
-  });
   // 語文
   for (const [l, name] of LANGS) {
     const card = document.createElement("div"); card.className = "card";
@@ -514,11 +514,11 @@ function buildStatic() {
     }
     card.append(grid); $("langs").append(card);
   }
-  // 電腦技能
-  for (const [p, name] of PCS) {
+  // 特殊技能
+  for (const [p, name] of SPS) {
     const sp = document.createElement("span"); sp.textContent = name;
-    const g = document.createElement("div"); g.className = "opts seg"; g.dataset.k = "pc_" + p; g.dataset.opts = "精|普|缺";
-    $("pc").append(sp, g);
+    const g = document.createElement("div"); g.className = "opts seg"; g.dataset.k = "sp_" + p; g.dataset.opts = "精|普|缺";
+    $("sp").append(sp, g);
   }
   // 勾選群組
   document.querySelectorAll("[data-opts]").forEach(g => {
@@ -534,7 +534,7 @@ function buildStatic() {
   // 排班時段
   for (const key of SLOTKEYS) for (const h of HOURS) {
     const b = document.createElement("button"); b.type = "button"; b.className = "slot"; b.id = `slot_${key}_${h}`; b.dataset.h = h;
-    b.textContent = pad2(h) + ":00"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", `${pad2(h)}:00 到 ${pad2(h + 1)}:00`);
+    b.textContent = pad2(h) + ":00"; b.setAttribute("aria-pressed", "false"); 
     $(key).append(b);
   }
   // 必填記號
@@ -947,26 +947,25 @@ function page1(P, s) {
   label(R(7, 8, y, h), "英\n文"); fl(R(8, 13, y, h), langCell("en"), { size: 11.5, pad: 10 });
   { const r = R(13, 14, y, h); frame(r); P.flow(r, ["其他", "\n", { v: s.langOther, w: 50 }], { size: 11, align: "c", pad: 3 }); }
   fl(R(14, 17, y, h), langCell("ot"), { size: 11.5, pad: 10 }); y += h;
-  // 電腦技能
+  // 特殊技能
   h = 46;
-  label(R(0, 2, y, h), "電腦技能");
+  label(R(0, 2, y, h), "特殊技能");
   [[2, 5], [5, 7], [7, 12], [12, 14], [14, 17]].forEach(([a, b], i) => {
-    const [k, name] = PCS[i], v = s["pc_" + k];
+    const [k, name] = SPS[i], v = s["sp_" + k];
     fl(R(a, b, y, h), [name, "\n", cb(v === "精", "精", 7), cb(v === "普", "普", 7), cb(v === "缺", "缺")], { size: 11, align: "c", pad: 2 });
   }); y += h;
   // 專業證照
-  h = 27;
-  label(R(0, 2, y, h * 4), "專業證照");
-  const c = t => has(s.certs, t), co = { size: 11.5, pad: 8 }, lvl = (t, k) => ({ v: c(t) ? s[k] : "", w: 24 });
-  fl(R(2, 17, y, h), [cb(c("電腦軟體應用"), "電腦軟體應用", 0), { v: c("電腦軟體應用") ? s.lv_pc : "", u: false }, "級", { gap: 12 },
-    ...["TQC WORD", "TQC EXCEL", "MOS WORD", "MOS EXCEL"].map(t => cb(c(t), t, 12))], co);
-  fl(R(2, 17, y + h, h), ["Photoshop", "Illustrator", "InDesign", "AutoCAD", "視覺傳達設計", "會計事務"].map(t => cb(c(t), t, 12)), co);
-  fl(R(2, 17, y + 2 * h, h), [cb(c("餐旅服務技術士"), "", 0), lvl("餐旅服務技術士", "lv_hosp"), "級餐旅服務技術士", { gap: 12 },
-    cb(c("西餐烹調技術士"), "", 0), lvl("西餐烹調技術士", "lv_west"), "級西餐烹調技術士", { gap: 12 },
-    cb(c("中餐烹調技術士"), "", 0), lvl("中餐烹調技術士", "lv_chi"), "級中餐烹調技術士"], co);
-  fl(R(2, 17, y + 3 * h, h), [cb(c("烘焙食品技術士"), "", 0), lvl("烘焙食品技術士", "lv_bake"), "級烘焙食品技術士", { gap: 12 },
-    cb(c("其他"), "其他", 2), { v: c("其他") ? s.certOther : "", w: 150 }], co);
-  y += h * 4;
+  h = 40;
+  label(R(0, 2, y, h), "專業證照"); value(R(2, 17, y, h), s.certText, { size: 12.5, align: "l", pad: 8, lh: 1.35 }); y += h;
+  // AI 使用經驗
+  h = 34;
+  label(R(0, 2, y, h * 2), "AI使用經驗");
+  AIS.forEach(([name, key], i) => {
+    const r = i % 2 ? R(9, 17, y + (i >> 1) * h, h) : R(2, 9, y + (i >> 1) * h, h), used = has(s.aiUsed, name), nw = 78;
+    frame(r); P.flow({ x: r.x, y: r.y, w: nw, h }, [cb(used, name)], { size: 11.5, pad: 8 });
+    text({ x: r.x + nw, y: r.y, w: r.w - nw - 8, h }, used ? (s[key] || []).join("、") : "", { size: 11, color: PEN, align: "l", pad: 4, lh: 1.25, min: 6.5 });
+  });
+  y += h * 2;
   outer(P, top, y); footer(P, s, 1);
 }
 
@@ -995,7 +994,7 @@ function page2(P, s, sigImg) {
   label(R(12, 13, y, h), "假日"); value(R(13, 17, y, h), ranges(s.weSlots), { size: 12, min: 8, lh: 1.25, pad: 6 }); y += h;
   h = 32;
   label(R(0, 6, y, h), "您喜歡自己的個性嗎?", q);
-  fl(R(6, 17, y, h), ["喜歡", "不喜歡", "兩者皆非"].map(t => cb(s.likeSelf === t, t, 20)), a); y += h;
+  fl(R(6, 17, y, h), ["喜歡", "尚可", "不喜歡", "兩者皆非"].map(t => cb(s.likeSelf === t, t, 20)), a); y += h;
   h = 40;
   label(R(0, 6, y, h), "您認為哪些特質對服務業最為重要?\n請選擇一項。", q);
   fl(R(6, 17, y, h), ["A.對人親切", "B.個性開朗", "C.說話有禮貌", "D.率直"].map(t => ({ circ: s.trait === t, t, gap: 18 })), { size: 12, pad: 14 }); y += h;
@@ -1112,7 +1111,18 @@ function start(data) {
   state = Object.assign(base, local, hot);
   if (!Array.isArray(state.jobs) || !state.jobs.length) state.jobs = [newJob()];
   state.jobs = state.jobs.slice(0, MAX_JOBS).map(j => Object.assign(newJob(), j));
-  for (const k of ["workType", "shifts", "commute", "cond", "certs", "career", "rank"]) if (!Array.isArray(state[k])) state[k] = [];
+  for (const k of ["workType", "shifts", "commute", "cond", "career", "rank", "aiUsed", ...AIS.map(a => a[1])]) if (!Array.isArray(state[k])) state[k] = [];
+  const old = Object.assign({}, local, hot);            // 舊草稿的欄位換到新欄位
+  if (!state.sp_art && old.pc_art) state.sp_art = old.pc_art;
+  if (!state.sp_doc && old.pc_word) state.sp_doc = old.pc_word;
+  if (!state.sp_sheet && old.pc_excel) state.sp_sheet = old.pc_excel;
+  if (!state.certText && Array.isArray(old.certs) && old.certs.length) {
+    const lvKey = { "電腦軟體應用": "lv_pc", "餐旅服務技術士": "lv_hosp", "西餐烹調技術士": "lv_west", "中餐烹調技術士": "lv_chi", "烘焙食品技術士": "lv_bake" };
+    state.certText = old.certs.map(c => c === "其他" ? (old.certOther || "") : (old[lvKey[c]] ? old[lvKey[c]] + "級" : "") + c).filter(Boolean).join("、");
+  }
+  for (const k of ["certs", "certOther", "lv_pc", "lv_hosp", "lv_west", "lv_chi", "lv_bake", "pc_art", "pc_web", "pc_excel", "pc_word", "pc_net"]) delete state[k];
+  state.rank = [...new Set(state.rank.map(r => ({ "公司收入": "薪資收入", "作業品質": "工作品質" })[r] || r))].filter(r => RANKS.includes(r));
+  const oldSlots = old.slotV !== 2;                    // 舊草稿一格代表一小時，現在一格是一個整點，補上結束的那個整點
   for (const [key, f, t] of [["wdSlots", "wdFrom", "wdTo"], ["weSlots", "weFrom", "weTo"]]) {   // 舊草稿的起迄時間轉成時段
     if (!Array.isArray(state[key])) state[key] = [];
     if (!state[key].length && state[f] && state[t]) {
@@ -1120,6 +1130,7 @@ function start(data) {
       for (let h = a; h < b; h++) state[key].push(h);
     }
     state[f] = state[t] = "";
+    if (oldSlots) state[key] = [...new Set(state[key].flatMap(h => [h, h + 1]))].sort((a, b) => a - b);
     state[key] = state[key].filter(h => HOURS.includes(h));   // 只保留目前開放的時段
   }
   buildStatic(); renderJobs(); wire(); drawSignature(); refresh();
