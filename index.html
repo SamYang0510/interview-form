@@ -74,6 +74,8 @@ h3{margin:0;font-size:15px;font-weight:700}
 .slot{min-width:0;min-height:44px;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:13.5px;font-variant-numeric:tabular-nums}
 .slot[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:var(--on-pen);font-weight:700}
 .lrow{display:grid;grid-template-columns:4.4em 1fr 1fr;gap:10px;align-items:center}
+.auto{grid-column:2 / 4;min-height:46px;display:flex;align-items:center;padding:10px 12px;border:1px dashed var(--rule);border-radius:6px;color:var(--pen);font-variant-numeric:tabular-nums}
+.auto.empty{color:var(--muted);font-size:14px}
 .unit{position:relative;display:block;min-width:0}
 .unit input{padding-right:2.3em}
 .unit > span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--pen);pointer-events:none}
@@ -568,10 +570,7 @@ function renderJobs() {
         <select id="j${i}_toY" data-j="${i}:toY" aria-label="離職日期 年"></select>
         <select id="j${i}_toM" data-j="${i}:toM" aria-label="離職日期 月"></select></div>
       <div class="opts"><button type="button" class="opt" id="j${i}_current" data-cur="${i}" aria-pressed="${j.current ? "true" : "false"}"><i></i><span>目前仍在職</span></button></div>
-      <div class="lrow"><span class="lab">合計年資</span>
-        <span class="unit"><input type="text" id="j${i}_yrs" data-j="${i}:yrs" inputmode="numeric" aria-label="合計年資 年"><span>年</span></span>
-        <span class="unit"><input type="text" id="j${i}_mos" data-j="${i}:mos" inputmode="numeric" aria-label="合計年資 月"><span>月</span></span></div>
-      <span class="hint" style="margin-top:-8px">選好入職、離職日期後自動帶入，也可以自己修改。</span>
+      <div class="lrow"><span class="lab">合計年資</span><output class="auto" id="j${i}_ten" aria-live="polite"></output></div>
       <div class="row">${f("dept", "任職部門")}${f("title", "職稱")}</div>
       <div class="row">${f("monthly", "月薪（元）", 'inputmode="numeric"')}${f("yearly", "年薪（元）", 'inputmode="numeric"')}</div>
       <div class="row">${f("bossName", "直屬主管 姓名")}${f("bossTitle", "直屬主管 職稱")}</div>
@@ -580,18 +579,21 @@ function renderJobs() {
     yearOptions($(`j${i}_fromY`), j.fromY); monthOptions($(`j${i}_fromM`), j.fromM);
     yearOptions($(`j${i}_toY`), j.toY); monthOptions($(`j${i}_toM`), j.toM);
     c.querySelectorAll("input[data-j]").forEach(el => { el.value = j[el.dataset.j.split(":")[1]] || ""; });
+    tenure(i);
   });
   $("addJob").hidden = state.jobs.length >= MAX_JOBS;
 }
-function tenure(i) {
-  const j = state.jobs[i]; if (!j.fromY || !j.fromM) return;
+function tenure(i) {          // 合計年資：依入職、離職日期自動計算（頭尾月份都算），不開放手動填寫
+  const j = state.jobs[i], out = $(`j${i}_ten`); let msg = "選好入職、離職日期後自動帶入";
   let ty = +j.toY, tm = +j.toM;
   if (j.current) { const d = new Date(); ty = d.getFullYear(); tm = d.getMonth() + 1; }
-  if (!ty || !tm) return;
-  const m = (ty - j.fromY) * 12 + (tm - j.fromM) + 1;
-  if (m <= 0) return;
-  j.yrs = String(Math.floor(m / 12)); j.mos = String(m % 12);
-  const a = $(`j${i}_yrs`), b = $(`j${i}_mos`); if (a) a.value = j.yrs; if (b) b.value = j.mos;
+  j.yrs = ""; j.mos = "";
+  if (j.fromY && j.fromM && ty && tm) {
+    const m = (ty - j.fromY) * 12 + (tm - j.fromM) + 1;
+    if (m > 0) { j.yrs = String(Math.floor(m / 12)); j.mos = String(m % 12); msg = `${j.yrs} 年 ${j.mos} 個月`; }
+    else msg = "離職日期早於入職日期，請檢查";
+  }
+  if (out) { out.textContent = msg; out.classList.toggle("empty", j.yrs === ""); }
 }
 
 /* ---------- 畫面同步 ---------- */
