@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面試人員資料表</title>
+<meta name="claude:search" content="手機填寫的面試人員資料表（履歷表）。應徵者分七個步驟填寫基本資料、工作條件、工作經歷、技能證照、自我介紹與面試問卷，並可手寫簽名。填完後自動排成兩頁 A4 的紙本表格，可下載 PDF 或儲存圖片，再拿去 ibon 雲端列印。">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 版面：一次只顯示一個區段；上方是固定的進度列，下方是固定的上一步／下一步。
+     欄位像紙本表格的格子：黑色是表格本身，原子筆藍是填寫的內容，印章紅只用在提醒。 */
+  --paper:#eef0ec;
+  --sheet:#ffffff;
+  --ink:#1a1e22;
+  --muted:#5b646c;
+  --rule:#cdd3ce;
+  --pen:#1d4ed0;
+  --pen-soft:#e3eafc;
+  --on-pen:#ffffff;
+  --stamp:#b8372a;
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111417;--sheet:#1b1f24;--ink:#e8ebed;--muted:#99a2aa;--rule:#353c43;
+    --pen:#8fb0ff;--pen-soft:#1c2947;--on-pen:#0c1630;--stamp:#ff8d7c;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111417;--sheet:#1b1f24;--ink:#e8ebed;--muted:#99a2aa;--rule:#353c43;
+  --pen:#8fb0ff;--pen-soft:#1c2947;--on-pen:#0c1630;--stamp:#ff8d7c;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* 頂部：名稱與進度 */
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
+.top .wrap{padding-top:12px;padding-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand .co{font-size:13px;letter-spacing:.12em;color:var(--muted)}
+h1{margin:0;font-family:var(--font-display);font-weight:900;font-size:20px;letter-spacing:.04em;text-wrap:balance}
+.steps{display:flex;gap:4px}
+.steps button{flex:1;height:22px;padding:8px 0;border:0;background:none;cursor:pointer}
+.steps button::before{content:"";display:block;height:6px;border-radius:3px;background:var(--rule)}
+.steps button.done::before{background:var(--pen);opacity:.45}
+.steps button.now::before{background:var(--pen)}
+.where{margin:0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.where b{color:var(--ink);font-weight:600}
+
+main{padding:20px 0 28px}
+.step{display:flex;flex-direction:column;gap:18px}
+h2{margin:0;font-family:var(--font-display);font-weight:700;font-size:24px;letter-spacing:.03em;text-wrap:balance}
+.lede{margin:-10px 0 0;color:var(--muted);font-size:14px}
+h3{margin:0;font-size:15px;font-weight:700}
+
+/* 欄位 */
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lab{font-size:14px;font-weight:600}
+.hint{font-size:13px;color:var(--muted);font-weight:400}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row.three{grid-template-columns:1fr 1fr 1fr}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=number],select,textarea{
+  width:100%;min-width:0;min-height:46px;padding:10px 12px;background:var(--sheet);color:var(--pen);
+  border:1px solid var(--rule);border-bottom:2px solid var(--ink);border-radius:6px 6px 2px 2px;font-size:16px;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+::placeholder{color:var(--muted);opacity:.75}
+.count{align-self:flex-end;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count.over{color:var(--stamp);font-weight:600}
+
+/* 勾選方塊 */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:8px 14px 8px 11px;background:var(--sheet);
+  border:1px solid var(--rule);border-radius:8px;cursor:pointer;text-align:left}
+.opt i{flex:none;width:19px;height:19px;border:1.6px solid var(--ink);border-radius:3px;position:relative}
+.opt[aria-pressed=true]{border-color:var(--pen);background:var(--pen-soft)}
+.opt[aria-pressed=true] i{border-color:var(--pen)}
+.opt[aria-pressed=true] i::after{content:"";position:absolute;left:5px;top:-4px;width:7px;height:16px;border:solid var(--pen);border-width:0 3px 3px 0;transform:rotate(40deg)}
+.opts.seg{flex-wrap:nowrap;gap:6px}
+.opts.seg .opt{flex:1;justify-content:center;padding:8px 6px}
+.opts.seg .opt i{display:none}
+.opts.seg .opt[aria-pressed=true]{background:var(--pen);color:var(--on-pen);font-weight:700}
+
+.rate{display:grid;grid-template-columns:3.4em 1fr;align-items:center;gap:8px 10px}
+.rate.wide{grid-template-columns:7.2em 1fr}
+.rate > span{font-size:15px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.quick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.mini{min-height:36px;padding:4px 12px;border:1px solid var(--rule);border-radius:18px;background:var(--sheet);cursor:pointer;font-size:14px}
+
+.btn{min-height:48px;padding:10px 18px;border:1.5px solid var(--ink);border-radius:8px;background:var(--sheet);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--pen);border-color:var(--pen);color:var(--on-pen)}
+.btn.quiet{border-color:var(--rule);font-weight:500}
+.btn.warn{border-color:var(--stamp);color:var(--stamp)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* 排序 */
+.rank{display:flex;flex-direction:column;gap:8px}
+.rank button{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);cursor:pointer;text-align:left}
+.rank b{flex:none;width:30px;height:30px;border-radius:50%;border:1.6px dashed var(--muted);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.rank button.set{border-color:var(--pen);background:var(--pen-soft)}
+.rank button.set b{border:0;background:var(--pen);color:var(--on-pen)}
+
+/* 簽名 */
+.sig{position:relative;background:#fff;border:1px solid var(--rule);border-bottom:2px solid #1a1e22;border-radius:6px 6px 2px 2px;overflow:hidden}
+.sig canvas{display:block;width:100%;aspect-ratio:3/1;touch-action:none;cursor:crosshair}
+.sig span{position:absolute;left:12px;bottom:8px;font-size:13px;color:#7b848c;pointer-events:none}
+.consent{font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-line;margin:0}
+.remind{margin:0;padding:12px 14px;border-left:4px solid var(--stamp);background:var(--sheet);border-radius:0 8px 8px 0;font-size:14px}
+.remind b{color:var(--stamp)}
+
+/* 完成畫面 */
+.actions{display:flex;flex-direction:column;gap:10px}
+.note{margin:0;font-size:14px;color:var(--muted)}
+#status{margin:0;font-size:14px;font-weight:600;color:var(--pen);min-height:1.5em}
+.pages{display:flex;flex-direction:column;gap:16px}
+.pages figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.pages img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--rule);box-shadow:0 2px 10px rgba(0,0,0,.12);-webkit-touch-callout:default;user-select:auto}
+.pages figcaption{font-size:13px;color:var(--muted)}
+.ibon ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.ibon a{color:var(--pen);word-break:break-all}
+
+/* 底部 */
+.bar{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--rule)}
+.bar .wrap{display:flex;gap:10px;padding-top:10px;padding-bottom:12px}
+.bar .btn{flex:1}
+.bar #prev{flex:0 0 34%}
+.privacy{margin:18px 0 0;font-size:12.5px;color:var(--muted)}
+@media (max-width:380px){.row.three{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,.steps button::before{transition:background-color .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="co">牧石餐飲</span><h1>面試人員資料表</h1></div>
+    <div class="steps" id="steps"></div>
+    <p class="where" id="where"></p>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+<form id="form" novalidate>
+
+<!-- 1 -->
+<section class="step" data-title="基本資料">
+  <h2>基本資料</h2>
+  <p class="lede">每一欄都可以選擇是否填寫，但請留下聯絡方式，方便通知面試結果。</p>
+  <div class="card">
+    <label class="field"><span class="lab">面試日期</span><input type="date" id="f_interviewDate" data-k="interviewDate"></label>
+    <label class="field"><span class="lab">姓名</span><input type="text" id="f_name" data-k="name" autocomplete="name"></label>
+    <label class="field"><span class="lab">應徵職務</span><input type="text" id="f_position" data-k="position" placeholder="例：門市正職人員"></label>
+    <div class="field"><span class="lab">是否年滿 18 歲</span><div class="opts" data-k="age18" data-opts="是|否"></div></div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <label class="field"><span class="lab">手機</span><input type="tel" id="f_mobile" data-k="mobile" inputmode="tel" autocomplete="tel" placeholder="09xx-xxx-xxx"></label>
+      <label class="field"><span class="lab">市話</span><input type="tel" id="f_tel" data-k="tel" inputmode="tel"></label>
+    </div>
+    <label class="field"><span class="lab">e-mail</span><input type="email" id="f_email" data-k="email" inputmode="email" autocomplete="email" autocapitalize="off"></label>
+    <label class="field"><span class="lab">通訊地址</span><input type="text" id="f_address" data-k="address" autocomplete="street-address"></label>
+  </div>
+  <div class="card">
+    <label class="field"><span class="lab">最高學歷</span><input type="text" id="f_school" data-k="school" placeholder="學校名稱"></label>
+    <label class="field"><span class="lab">科系</span><input type="text" id="f_major" data-k="major"></label>
+    <div class="field"><span class="lab">畢業狀態</span><div class="opts" data-k="grad" data-opts="畢業|肄業"></div></div>
+  </div>
+  <div class="card">
+    <label class="field"><span class="lab">期望待遇</span><input type="text" id="f_salary" data-k="salary" placeholder="例：月薪 32,000 或 時薪 200"></label>
+    <label class="field"><span class="lab">希望服務門市</span><input type="text" id="f_store" data-k="store"></label>
+    <div class="field"><span class="lab">能否配合加班</span><div class="opts" data-k="overtime" data-opts="是|否"></div></div>
+    <label class="field"><span class="lab">可接受通勤時間</span><input type="text" id="f_commuteTime" data-k="commuteTime" placeholder="例：30 分鐘內"></label>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="step" data-title="工作條件" hidden>
+  <h2>工作條件</h2>
+  <p class="lede">符合的都可以勾選。</p>
+  <div class="card">
+    <div class="field"><span class="lab">工作型態</span><div class="opts" data-k="workType" data-multi data-opts="正職|兼職／計時|假日工讀|其他"></div></div>
+    <label class="field" data-if="workType:其他"><span class="lab">其他工作型態</span><input type="text" id="f_workTypeOther" data-k="workTypeOther"></label>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">可排班別</span><div class="opts" data-k="shifts" data-multi data-opts="早班|晚班|假日|國定假日"></div></div>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">通勤方式</span><div class="opts" data-k="commute" data-multi data-opts="開車|騎車|大眾運輸"></div></div>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">工作條件</span><div class="opts" data-k="cond" data-multi data-opts="可久站|可搬運重物|需個別討論"></div></div>
+    <label class="field" data-if="cond:需個別討論"><span class="lab">需要討論的事項</span><input type="text" id="f_condNote" data-k="condNote"></label>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="step" data-title="工作經歷" hidden>
+  <h2>工作經歷</h2>
+  <p class="lede">從最近一份工作開始填，包含目前在職的工作，最多五筆。沒有工作經驗可以直接下一步。</p>
+  <div id="jobs" class="step"></div>
+  <button type="button" class="btn quiet" id="addJob">＋ 新增一筆工作經歷</button>
+  <div class="card">
+    <div class="field"><span class="lab">本公司可否與您前主管（或現在主管）聯絡？<br><span class="hint">本公司於您同意後才聯絡。</span></span>
+      <div class="opts" data-k="contactBoss" data-opts="可以|不可"></div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="step" data-title="技能與證照" hidden>
+  <h2>技能與證照</h2>
+  <div class="card">
+    <label class="field"><span class="lab">工作技能或證照</span><textarea id="f_skills" data-k="skills" rows="3" style="min-height:84px" placeholder="例：吧檯飲品製作、收銀結帳、丙級中餐證照"></textarea></label>
+  </div>
+  <h3>語文能力</h3>
+  <div id="langs" class="step"></div>
+  <h3>電腦技能</h3>
+  <div class="card"><div class="rate wide" id="pc"></div></div>
+  <h3>專業證照</h3>
+  <div class="card">
+    <div class="opts" data-k="certs" data-multi data-opts="電腦軟體應用|TQC WORD|TQC EXCEL|MOS WORD|MOS EXCEL|Photoshop|Illustrator|InDesign|AutoCAD|視覺傳達設計|會計事務|餐旅服務技術士|西餐烹調技術士|中餐烹調技術士|烘焙食品技術士|其他"></div>
+    <label class="field" data-if="certs:電腦軟體應用"><span class="lab">電腦軟體應用 級別</span><select id="f_lv_pc" data-k="lv_pc" data-levels></select></label>
+    <label class="field" data-if="certs:餐旅服務技術士"><span class="lab">餐旅服務技術士 級別</span><select id="f_lv_hosp" data-k="lv_hosp" data-levels></select></label>
+    <label class="field" data-if="certs:西餐烹調技術士"><span class="lab">西餐烹調技術士 級別</span><select id="f_lv_west" data-k="lv_west" data-levels></select></label>
+    <label class="field" data-if="certs:中餐烹調技術士"><span class="lab">中餐烹調技術士 級別</span><select id="f_lv_chi" data-k="lv_chi" data-levels></select></label>
+    <label class="field" data-if="certs:烘焙食品技術士"><span class="lab">烘焙食品技術士 級別</span><select id="f_lv_bake" data-k="lv_bake" data-levels></select></label>
+    <label class="field" data-if="certs:其他"><span class="lab">其他證照名稱</span><input type="text" id="f_certOther" data-k="certOther"></label>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="step" data-title="自我介紹" hidden>
+  <h2>自我介紹</h2>
+  <div class="card">
+    <label class="field"><span class="lab">請用 100 字內簡單介紹自己的職業經歷</span>
+      <textarea id="f_intro" data-k="intro" rows="5"></textarea></label>
+    <span class="count" id="introCount">0 / 100</span>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">工作場所全面禁菸，可否配合？</span><div class="opts" data-k="noSmoke" data-opts="可|否"></div></div>
+    <div class="field"><span class="lab">錄取後須依食品業相關法規完成體檢，可否配合？</span><div class="opts" data-k="healthCheck" data-opts="可|否"></div></div>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">您曾否在本公司服務過？</span><div class="opts" data-k="workedBefore" data-opts="有|無"></div></div>
+    <label class="field" data-if="workedBefore:有"><span class="lab">請詳述</span><input type="text" id="f_workedBeforeNote" data-k="workedBeforeNote" placeholder="門市、職務、期間"></label>
+    <div class="field"><span class="lab">是否有親友正在本公司工作？</span><div class="opts" data-k="relatives" data-opts="有|無"></div></div>
+    <label class="field" data-if="relatives:有"><span class="lab">請詳述</span><input type="text" id="f_relativesNote" data-k="relativesNote" placeholder="姓名、關係、門市"></label>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="step" data-title="面試問卷" hidden>
+  <h2>面試問卷</h2>
+  <div class="card">
+    <span class="lab">希望工作職稱</span>
+    <div class="row">
+      <label class="field"><span class="hint">A（第一志願）</span><input type="text" id="f_titleA" data-k="titleA"></label>
+      <label class="field"><span class="hint">B（第二志願）</span><input type="text" id="f_titleB" data-k="titleB"></label>
+    </div>
+  </div>
+  <div class="card">
+    <span class="lab">可以排班的時間</span>
+    <div class="row">
+      <label class="field"><span class="hint">平日 開始</span><input type="time" id="f_wdFrom" data-k="wdFrom"></label>
+      <label class="field"><span class="hint">平日 結束</span><input type="time" id="f_wdTo" data-k="wdTo"></label>
+    </div>
+    <div class="row">
+      <label class="field"><span class="hint">假日 開始</span><input type="time" id="f_weFrom" data-k="weFrom"></label>
+      <label class="field"><span class="hint">假日 結束</span><input type="time" id="f_weTo" data-k="weTo"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">您喜歡自己的個性嗎？</span><div class="opts" data-k="likeSelf" data-opts="喜歡|不喜歡|兩者皆非"></div></div>
+    <div class="field"><span class="lab">您認為哪一項特質對服務業最重要？<span class="hint">（選一項）</span></span>
+      <div class="opts" data-k="trait" data-opts="A.對人親切|B.個性開朗|C.說話有禮貌|D.率直"></div></div>
+    <div class="field"><span class="lab">如果有機會，您會希望朝哪方面發展多職能？</span>
+      <div class="opts" data-k="career" data-multi data-opts="行銷業務|行政專業|人資發展|商品企劃|資訊管理|管理職務"></div></div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="lab">依個人觀點排序<br><span class="hint">從最重要的開始依序點選，1 最重要、5 最不重要。</span></span>
+      <button type="button" class="mini" id="rankReset">重排</button></div>
+    <div class="rank" id="rank"></div>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">1. 是否有進修計畫？</span><div class="opts" data-k="study" data-opts="否|是"></div></div>
+    <div data-if="study:是" class="step" style="gap:12px">
+      <div class="row">
+        <label class="field"><span class="hint">預計多久後</span><input type="text" id="f_studyN" data-k="studyN" inputmode="numeric" placeholder="數字"></label>
+        <label class="field"><span class="hint">單位</span><select id="f_studyUnit" data-k="studyUnit"><option value="個月">個月</option><option value="年">年</option></select></label>
+      </div>
+      <label class="field"><span class="hint">進修的學位或證照</span><input type="text" id="f_studyWhat" data-k="studyWhat"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">2. 是否仍在職？</span><div class="opts" data-k="employed" data-opts="否|是"></div></div>
+    <label class="field" data-if="employed:是"><span class="hint">錄取通知後須幾天才能上班</span><input type="text" id="f_noticeDays" data-k="noticeDays" inputmode="numeric" placeholder="天數"></label>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">3. 可否查詢您曾服務過的公司？</span><div class="opts" data-k="refCheck" data-opts="否|可"></div></div>
+    <div data-if="refCheck:可" class="row">
+      <label class="field"><span class="hint">查詢電話</span><input type="tel" id="f_refTel" data-k="refTel" inputmode="tel"></label>
+      <label class="field"><span class="hint">公司名</span><input type="text" id="f_refCompany" data-k="refCompany"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">4. 可否接受外勤任務安排？</span><div class="opts" data-k="field" data-opts="可接受|無法接受"></div></div>
+    <label class="field" data-if="field:無法接受"><span class="hint">原因</span><input type="text" id="f_fieldReason" data-k="fieldReason"></label>
+  </div>
+  <div class="card">
+    <label class="field"><span class="lab">5. 若錄取，最快能夠報到的日期</span><input type="date" id="f_startDate" data-k="startDate"></label>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="step" data-title="確認與簽名" hidden>
+  <h2>確認與簽名</h2>
+  <div class="card">
+    <p class="consent" id="consent"></p>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="lab">簽名<br><span class="hint">用手指在框內簽名。也可以留白，列印後再親筆簽。</span></span>
+      <button type="button" class="mini" id="sigClear">清除重簽</button></div>
+    <div class="sig"><canvas id="sigPad" width="900" height="300" aria-label="簽名區"></canvas><span id="sigHint">請在此簽名</span></div>
+    <label class="field"><span class="lab">填表日期</span><input type="date" id="f_fillDate" data-k="fillDate"></label>
+  </div>
+  <p class="remind" id="remind" hidden></p>
+</section>
+
+</form>
+
+<!-- 完成 -->
+<section class="step" id="result" hidden>
+  <h2>表格完成了</h2>
+  <p class="lede">已經排成和紙本一樣的兩頁 A4。先存檔，再拿去列印。</p>
+  <div class="actions">
+    <button type="button" class="btn primary" id="btnPdf" hidden>下載 PDF（A4 兩頁）</button>
+    <button type="button" class="btn" id="btnShare" hidden>傳送檔案到 LINE 或其他 App</button>
+  </div>
+  <p class="note" id="saveNote"></p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div class="pages">
+    <figure><img id="pg1" alt="面試人員資料表第 1 頁"><figcaption>第 1 頁，長按圖片可以儲存或分享</figcaption></figure>
+    <figure><img id="pg2" alt="面試人員資料表第 2 頁"><figcaption>第 2 頁，長按圖片可以儲存或分享</figcaption></figure>
+  </div>
+  <div class="card ibon">
+    <h3>用 ibon 列印</h3>
+    <ol>
+      <li>把 PDF（或上面兩張圖片）存到手機。</li>
+      <li>開啟 ibon 雲端列印網站 <a href="https://print.ibon.com.tw/" target="_blank" rel="noopener">print.ibon.com.tw</a>，填姓名與 Email 後上傳檔案，就會收到取件編號和 QR Code。也可以用 LINE 上傳。</li>
+      <li>到 7-ELEVEN 的 ibon 機台選「列印／掃描」裡的雲端列印，輸入取件編號，選 A4 黑白，共兩頁。</li>
+    </ol>
+    <p class="note">上傳的檔案約保留 3 天。操作畫面與費用以 ibon 官方說明為準。</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn warn" id="btnReset">清除這份資料，換下一位填寫</button>
+  </div>
+</section>
+
+<p class="privacy">您填的內容只暫存在這台裝置的瀏覽器裡，本頁不會把資料傳送到任何伺服器。在共用裝置上填寫完畢後，請按「清除這份資料」。</p>
+</div>
+</main>
+
+<nav class="bar"><div class="wrap">
+  <button type="button" class="btn quiet" id="prev">上一步</button>
+  <button type="button" class="btn primary" id="next">下一步</button>
+</div></nav>
+
+<script>
+"use strict";
+const KEY = "mushi-interview-form-v1";
+const $ = id => document.getElementById(id);
+const pad2 = n => String(n).padStart(2, "0");
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const MAX_JOBS = 5;
+const LANGS = [["zh", "中文"], ["en", "英文"], ["ot", "其他語言"]];
+const LSKILL = [["l", "聽"], ["s", "說"], ["r", "讀"], ["w", "寫"]];
+const PCS = [["art", "美工繪圖"], ["web", "網頁編輯"], ["excel", "Excel製表"], ["word", "Word文書處理"], ["net", "網管經驗"]];
+const RANKS = ["個人成長", "團隊和諧", "顧客滿意", "公司收入", "作業品質"];
+const CONSENT = "本人確認本表所填資料均屬實；如有不實，公司得依法處理。\n牧石餐飲（下稱公司）基於招募及人事管理之目的，蒐集、處理及利用您於本表填寫之個人資料（識別、聯絡、學經歷及工作條件等），\n於招募期間及錄取後之僱傭關係存續期間，在中華民國境內供公司招募及人事作業使用。\n您得依個人資料保護法向公司請求查詢、閱覽、補充或更正、製給複製本、停止蒐集處理利用或刪除您的個人資料。\n本表各欄位得自由選擇是否填寫；惟未提供聯絡方式及學經歷等必要資料，公司可能無法完成應徵評估。\n*未獲錄用者，本表自填表日起一年內銷毀。";
+
+const newJob = () => ({ fromY: "", fromM: "", toY: "", toM: "", current: false, yrs: "", mos: "", company: "", dept: "", title: "", monthly: "", yearly: "", bossName: "", bossTitle: "", bossTel: "" });
+function blank() {
+  const s = {
+    step: 0, interviewDate: today(), name: "", position: "", age18: "", email: "", school: "", major: "", grad: "", salary: "",
+    mobile: "", tel: "", store: "", address: "", overtime: "", commuteTime: "",
+    workType: [], workTypeOther: "", shifts: [], commute: [], cond: [], condNote: "",
+    jobs: [newJob()], contactBoss: "", skills: "", langOther: "",
+    certs: [], lv_pc: "", lv_hosp: "", lv_west: "", lv_chi: "", lv_bake: "", certOther: "",
+    intro: "", noSmoke: "", workedBefore: "", workedBeforeNote: "", relatives: "", relativesNote: "", healthCheck: "",
+    titleA: "", titleB: "", wdFrom: "", wdTo: "", weFrom: "", weTo: "", likeSelf: "", trait: "", career: [], rank: [],
+    study: "", studyN: "", studyUnit: "個月", studyWhat: "", employed: "", noticeDays: "", refCheck: "", refTel: "", refCompany: "",
+    field: "", fieldReason: "", startDate: "", signature: "", fillDate: today()
+  };
+  for (const [l] of LANGS) for (const [k] of LSKILL) s[`lang_${l}_${k}`] = "";
+  for (const [p] of PCS) s[`pc_${p}`] = "";
+  return s;
+}
+let state = blank();
+
+/* ---------- 儲存草稿（只在這台裝置） ---------- */
+let saveTimer = 0;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }, 250);
+}
+function loadLocal() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+
+/* ---------- 建立動態欄位 ---------- */
+const sections = [...document.querySelectorAll("#form > section")];
+const STEPS = sections.length;
+
+function buildStatic() {
+  $("consent").textContent = CONSENT;
+  // 進度
+  sections.forEach((sec, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "stepbtn_" + i; b.setAttribute("aria-label", `第 ${i + 1} 步：${sec.dataset.title}`);
+    b.addEventListener("click", () => go(i));
+    $("steps").append(b);
+  });
+  // 級別選單
+  document.querySelectorAll("select[data-levels]").forEach(sel => {
+    for (const v of ["", "甲", "乙", "丙", "單一"]) { const o = document.createElement("option"); o.value = v; o.textContent = v ? v + "級" : "未填"; sel.append(o); }
+  });
+  // 語文
+  for (const [l, name] of LANGS) {
+    const card = document.createElement("div"); card.className = "card";
+    const head = document.createElement("div"); head.className = "cardhead";
+    const h = document.createElement("span"); h.className = "lab"; h.textContent = name; head.append(h);
+    const q = document.createElement("div"); q.className = "quick"; q.append("四項都選");
+    for (const v of ["精", "普", "差"]) { const b = document.createElement("button"); b.type = "button"; b.className = "mini"; b.id = `fill_${l}_${v}`; b.dataset.fill = l + ":" + v; b.textContent = v; q.append(b); }
+    head.append(q); card.append(head);
+    if (l === "ot") {
+      const lab = document.createElement("label"); lab.className = "field";
+      lab.innerHTML = '<span class="hint">語言名稱</span><input type="text" id="f_langOther" data-k="langOther" placeholder="例：日文、台語">';
+      card.append(lab);
+    }
+    const grid = document.createElement("div"); grid.className = "rate";
+    for (const [k, kn] of LSKILL) {
+      const sp = document.createElement("span"); sp.textContent = kn;
+      const g = document.createElement("div"); g.className = "opts seg"; g.dataset.k = `lang_${l}_${k}`; g.dataset.opts = "精|普|差";
+      grid.append(sp, g);
+    }
+    card.append(grid); $("langs").append(card);
+  }
+  // 電腦技能
+  for (const [p, name] of PCS) {
+    const sp = document.createElement("span"); sp.textContent = name;
+    const g = document.createElement("div"); g.className = "opts seg"; g.dataset.k = "pc_" + p; g.dataset.opts = "精|普|缺";
+    $("pc").append(sp, g);
+  }
+  // 勾選群組
+  document.querySelectorAll("[data-opts]").forEach(g => {
+    g.setAttribute("role", "group");
+    g.dataset.opts.split("|").forEach((o, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.id = `f_${g.dataset.k}_${i}`; b.dataset.v = o;
+      b.setAttribute("aria-pressed", "false");
+      const box = document.createElement("i"), sp = document.createElement("span"); sp.textContent = o; b.append(box, sp); g.append(b);
+    });
+  });
+  // 排序
+  RANKS.forEach((r, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.id = "rank_" + i; b.dataset.r = r;
+    const n = document.createElement("b"), sp = document.createElement("span"); sp.textContent = r; b.append(n, sp); $("rank").append(b);
+  });
+}
+
+/* 工作經歷 */
+function yearOptions(sel, val) {
+  const y = new Date().getFullYear();
+  let h = '<option value="">年</option>';
+  for (let i = y; i >= 1965; i--) h += `<option value="${i}">${i} 年</option>`;
+  sel.innerHTML = h; sel.value = val || "";
+}
+function monthOptions(sel, val) {
+  let h = '<option value="">月</option>';
+  for (let i = 1; i <= 12; i++) h += `<option value="${i}">${i} 月</option>`;
+  sel.innerHTML = h; sel.value = val || "";
+}
+function renderJobs() {
+  const box = $("jobs"); box.textContent = "";
+  state.jobs.forEach((j, i) => {
+    const c = document.createElement("div"); c.className = "card";
+    const f = (key, label, attrs = "") => `<label class="field"><span class="hint">${label}</span><input type="text" id="j${i}_${key}" data-j="${i}:${key}" ${attrs}></label>`;
+    c.innerHTML = `
+      <div class="cardhead"><span class="lab">第 ${i + 1} 筆${i === 0 ? "（最近一份工作）" : ""}</span>
+        ${state.jobs.length > 1 ? `<button type="button" class="mini" id="j${i}_del" data-del="${i}">刪除</button>` : ""}</div>
+      ${f("company", "公司（機關）名稱")}
+      <div class="row">
+        <label class="field"><span class="hint">開始 年</span><select id="j${i}_fromY" data-j="${i}:fromY"></select></label>
+        <label class="field"><span class="hint">開始 月</span><select id="j${i}_fromM" data-j="${i}:fromM"></select></label>
+      </div>
+      <div class="opts"><button type="button" class="opt" id="j${i}_current" data-cur="${i}" aria-pressed="${j.current ? "true" : "false"}"><i></i><span>目前仍在職</span></button></div>
+      <div class="row" ${j.current ? "hidden" : ""}>
+        <label class="field"><span class="hint">結束 年</span><select id="j${i}_toY" data-j="${i}:toY"></select></label>
+        <label class="field"><span class="hint">結束 月</span><select id="j${i}_toM" data-j="${i}:toM"></select></label>
+      </div>
+      <div class="row">
+        ${f("yrs", "合計年資 年", 'inputmode="numeric"')}
+        ${f("mos", "合計年資 月", 'inputmode="numeric"')}
+      </div>
+      <div class="row">${f("dept", "任職部門")}${f("title", "職稱")}</div>
+      <div class="row">${f("monthly", "月薪（元）", 'inputmode="numeric"')}${f("yearly", "年薪（元）", 'inputmode="numeric"')}</div>
+      <div class="row">${f("bossName", "直屬主管 姓名")}${f("bossTitle", "直屬主管 職稱")}</div>
+      ${f("bossTel", "直屬主管 電話", 'inputmode="tel"')}`;
+    box.append(c);
+    yearOptions($(`j${i}_fromY`), j.fromY); monthOptions($(`j${i}_fromM`), j.fromM);
+    yearOptions($(`j${i}_toY`), j.toY); monthOptions($(`j${i}_toM`), j.toM);
+    c.querySelectorAll("input[data-j]").forEach(el => { el.value = j[el.dataset.j.split(":")[1]] || ""; });
+  });
+  $("addJob").hidden = state.jobs.length >= MAX_JOBS;
+}
+function tenure(i) {
+  const j = state.jobs[i]; if (!j.fromY || !j.fromM) return;
+  let ty = +j.toY, tm = +j.toM;
+  if (j.current) { const d = new Date(); ty = d.getFullYear(); tm = d.getMonth() + 1; }
+  if (!ty || !tm) return;
+  const m = (ty - j.fromY) * 12 + (tm - j.fromM) + 1;
+  if (m <= 0) return;
+  j.yrs = String(Math.floor(m / 12)); j.mos = String(m % 12);
+  const a = $(`j${i}_yrs`), b = $(`j${i}_mos`); if (a) a.value = j.yrs; if (b) b.value = j.mos;
+}
+
+/* ---------- 畫面同步 ---------- */
+function refresh() {
+  document.querySelectorAll("#form [data-k]").forEach(el => {
+    const k = el.dataset.k, v = state[k];
+    if (el.hasAttribute("data-opts")) {
+      el.querySelectorAll(".opt").forEach(b => b.setAttribute("aria-pressed", String(Array.isArray(v) ? v.includes(b.dataset.v) : v === b.dataset.v)));
+    } else if (el.value !== (v ?? "")) el.value = v ?? "";
+  });
+  document.querySelectorAll("[data-if]").forEach(el => {
+    const [k, want] = el.dataset.if.split(":"), v = state[k];
+    el.hidden = !(Array.isArray(v) ? v.includes(want) : v === want);
+  });
+  RANKS.forEach((r, i) => {
+    const b = $("rank_" + i), n = state.rank.indexOf(r);
+    b.classList.toggle("set", n >= 0); b.firstChild.textContent = n >= 0 ? n + 1 : "";
+    b.setAttribute("aria-label", n >= 0 ? `${r}，第 ${n + 1} 順位` : `${r}，尚未排序`);
+  });
+  const len = [...(state.intro || "")].length, cnt = $("introCount");
+  cnt.textContent = `${len} / 100`; cnt.classList.toggle("over", len > 100);
+  $("sigHint").hidden = !!state.signature;
+  const miss = [];
+  if (!state.name.trim()) miss.push("姓名");
+  if (!state.position.trim()) miss.push("應徵職務");
+  if (!state.mobile.trim() && !state.tel.trim()) miss.push("手機或市話");
+  const rm = $("remind"); rm.hidden = !miss.length; rm.textContent = "";
+  if (miss.length) { const b = document.createElement("b"); b.textContent = "還沒填寫："; rm.append(b, miss.join("、") + "。仍然可以產生表格，之後再用筆補上。"); }
+  showStep();
+}
+function showStep() {
+  const s = state.step, done = s >= STEPS;
+  sections.forEach((sec, i) => { sec.hidden = i !== s; });
+  $("form").hidden = done; $("result").hidden = !done;
+  [...$("steps").children].forEach((b, i) => { b.className = i === s ? "now" : (i < s || done ? "done" : ""); if (i === s) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  const w = $("where"); w.textContent = "";
+  if (done) w.textContent = "全部填寫完成";
+  else { const b = document.createElement("b"); b.textContent = sections[s].dataset.title; w.append(`第 ${s + 1} 步，共 ${STEPS} 步　`, b); }
+  $("prev").disabled = s === 0; $("prev").textContent = done ? "返回修改" : "上一步";
+  $("next").hidden = done; $("next").textContent = s === STEPS - 1 ? "產生表格" : "下一步";
+}
+function go(n) {
+  state.step = Math.max(0, Math.min(STEPS, n));
+  refresh(); save(); window.scrollTo(0, 0);
+  if (state.step === STEPS) generate();
+}
+
+/* ---------- 事件 ---------- */
+function wire() {
+  const form = $("form");
+  form.addEventListener("submit", e => e.preventDefault());
+  const onField = e => {
+    const el = e.target;
+    if (el.dataset.j) {
+      const [i, key] = el.dataset.j.split(":"); state.jobs[i][key] = el.value;
+      if (/^(from|to)[YM]$/.test(key)) tenure(+i);
+      save(); return;
+    }
+    if (el.dataset.k && !el.hasAttribute("data-opts")) { state[el.dataset.k] = el.value; save(); if (el.dataset.k === "intro" || el.dataset.k === "name" || el.dataset.k === "position" || el.dataset.k === "mobile" || el.dataset.k === "tel") refresh(); }
+  };
+  form.addEventListener("input", onField); form.addEventListener("change", onField);
+  form.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.del) { state.jobs.splice(+t.dataset.del, 1); renderJobs(); save(); return; }
+    if (t.dataset.cur) { const j = state.jobs[+t.dataset.cur]; j.current = !j.current; if (j.current) { j.toY = ""; j.toM = ""; } tenure(+t.dataset.cur); renderJobs(); save(); return; }
+    if (t.dataset.fill) { const [l, v] = t.dataset.fill.split(":"); for (const [k] of LSKILL) state[`lang_${l}_${k}`] = v; refresh(); save(); return; }
+    if (t.dataset.r) { const i = state.rank.indexOf(t.dataset.r); if (i >= 0) state.rank.splice(i, 1); else state.rank.push(t.dataset.r); refresh(); save(); return; }
+    if (t.classList.contains("opt") && t.parentElement.dataset.k) {
+      const g = t.parentElement, k = g.dataset.k, v = t.dataset.v;
+      if (g.hasAttribute("data-multi")) { const a = state[k], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); }
+      else state[k] = state[k] === v ? "" : v;
+      refresh(); save();
+    }
+  });
+  $("addJob").addEventListener("click", () => { if (state.jobs.length < MAX_JOBS) { state.jobs.push(newJob()); renderJobs(); save(); } });
+  $("rankReset").addEventListener("click", () => { state.rank = []; refresh(); save(); });
+  $("prev").addEventListener("click", () => go(state.step >= STEPS ? STEPS - 1 : state.step - 1));
+  $("next").addEventListener("click", () => go(state.step + 1));
+  $("btnPdf").addEventListener("click", savePdf);
+  $("btnShare").addEventListener("click", sharePdf);
+  let armed = 0;
+  $("btnReset").addEventListener("click", () => {
+    const b = $("btnReset");
+    if (Date.now() - armed < 5000) {
+      armed = 0; b.textContent = "清除這份資料，換下一位填寫";
+      state = blank(); try { localStorage.removeItem(KEY); } catch (e) {}
+      $("pg1").removeAttribute("src"); $("pg2").removeAttribute("src"); pdfBlob = null;
+      renderJobs(); drawSignature(); refresh(); window.scrollTo(0, 0);
+    } else { armed = Date.now(); b.textContent = "再按一次，確定清除全部內容"; setTimeout(() => { if (armed) { armed = 0; b.textContent = "清除這份資料，換下一位填寫"; } }, 5000); }
+  });
+  wireSignature();
+}
+
+/* ---------- 簽名 ---------- */
+const SIG_INK = "#10244f";
+function drawSignature() {
+  const c = $("sigPad"), x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height);
+  if (state.signature) { const im = new Image(); im.onload = () => x.drawImage(im, 0, 0, c.width, c.height); im.src = state.signature; }
+}
+function wireSignature() {
+  const c = $("sigPad"), x = c.getContext("2d"); let down = false, last = null;
+  const pos = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height }; };
+  c.addEventListener("pointerdown", e => {
+    e.preventDefault(); down = true; last = pos(e); try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    x.fillStyle = SIG_INK; x.beginPath(); x.arc(last.x, last.y, 2.6, 0, Math.PI * 2); x.fill(); $("sigHint").hidden = true;
+  });
+  c.addEventListener("pointermove", e => {
+    if (!down) return; e.preventDefault(); const p = pos(e);
+    x.strokeStyle = SIG_INK; x.lineWidth = 5.2; x.lineCap = "round"; x.lineJoin = "round";
+    x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke(); last = p;
+  });
+  const end = () => { if (!down) return; down = false; state.signature = c.toDataURL("image/png"); save(); };
+  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end); c.addEventListener("pointerleave", end);
+  $("sigClear").addEventListener("click", () => { state.signature = ""; drawSignature(); refresh(); save(); });
+}
+
+/* ================= 紙本表格（A4 兩頁） ================= */
+const A4 = { w: 794, h: 1123 }, SCALE = 2.5, MX = 28, MY = 30;
+const COLW = [49, 32, 40, 40, 40, 49, 68, 51, 39, 39, 12, 36, 43, 72, 36, 28, 106];   // 與試算表欄寬相同比例
+const GX = (() => { const k = (A4.w - 2 * MX) / COLW.reduce((a, b) => a + b, 0), a = [MX]; COLW.forEach(w => a.push(a[a.length - 1] + w * k)); return a; })();
+const INK = "#111111", PEN = "#12307a", SHADE = "#ececec";
+const PFONT = '"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","Heiti TC","WenQuanYi Zen Hei",sans-serif';
+const TOKEN = /[A-Za-z0-9@._\-+\/:#%&$,]+|./gu;
+
+function painter(ctx) {
+  const font = (size, bold) => { ctx.font = `${bold ? "700 " : ""}${size}px ${PFONT}`; };
+  const R = (c0, c1, y, h) => ({ x: GX[c0], y, w: GX[c1] - GX[c0], h });
+  function frame(r, fill) {
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(r.x, r.y, r.w, r.h); }
+    ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.strokeRect(r.x, r.y, r.w, r.h);
+  }
+  function wrap(str, maxW) {
+    const out = [];
+    for (const para of String(str).split("\n")) {
+      let line = "";
+      for (const t of para.match(TOKEN) || []) {
+        if (ctx.measureText(line + t).width <= maxW) { line += t; continue; }
+        if (line) { out.push(line); line = ""; }
+        if (t === " ") continue;
+        if (ctx.measureText(t).width <= maxW) { line = t; continue; }
+        for (const ch of t) { if (line && ctx.measureText(line + ch).width > maxW) { out.push(line); line = ""; } line += ch; }
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  // 純文字：自動換行，放不下就縮小字級
+  function text(r, str, o = {}) {
+    str = String(str ?? ""); if (!str) return;
+    const pad = o.pad ?? 4, min = o.min ?? 7; let size = o.size ?? 12, lines, lh;
+    for (;;) { font(size, o.bold); lh = size * (o.lh ?? 1.3); lines = wrap(str, r.w - pad * 2); if (lines.length * lh <= r.h - 2 || size <= min) break; size -= 0.5; }
+    const maxLines = Math.max(1, Math.floor((r.h - 2) / lh)); if (lines.length > maxLines) lines = lines.slice(0, maxLines);
+    ctx.fillStyle = o.color || INK; ctx.textBaseline = "middle";
+    let y = o.valign === "t" ? r.y + pad + lh / 2 : r.y + (r.h - lines.length * lh) / 2 + lh / 2;
+    for (const ln of lines) {
+      const w = ctx.measureText(ln).width;
+      const x = o.align === "l" ? r.x + pad : o.align === "r" ? r.x + r.w - pad - w : r.x + (r.w - w) / 2;
+      ctx.fillText(ln, x, y); y += lh;
+    }
+  }
+  // 混排：文字、□ 勾選、圈選、底線填寫值
+  function flow(r, toks, o = {}) {
+    const pad = o.pad ?? 5, min = o.min ?? 7.5; let size = o.size ?? 11.5, lines, lh;
+    const build = () => {
+      font(size); lh = size * (o.lh ?? 1.55); const maxW = r.w - pad * 2, atoms = [];
+      const chars = (s, color, ul) => { for (const t of String(s).match(TOKEN) || []) atoms.push({ k: "t", s: t, w: ctx.measureText(t).width, color, ul }); };
+      for (const t of toks) {
+        if (t === "\n") atoms.push({ k: "br" });
+        else if (typeof t === "string") chars(t, INK, false);
+        else if ("cb" in t) { const g = t.gap ?? size * 0.9; atoms.push({ k: "cb", on: !!t.cb, s: t.t, g, w: size * 0.9 + (t.t ? 3 : 1) + ctx.measureText(t.t).width + g }); }
+        else if ("circ" in t) { const g = t.gap ?? size * 1.2; atoms.push({ k: "circ", on: !!t.circ, s: t.t, g, tw: ctx.measureText(t.t).width, w: ctx.measureText(t.t).width + g }); }
+        else if ("v" in t) {
+          const s = String(t.v ?? ""), tw = ctx.measureText(s).width, w = Math.max(t.w ?? 0, tw + (s ? 6 : 0)), ul = t.u !== false;
+          if (w <= maxW) atoms.push({ k: "v", s, w, tw, ul }); else chars(s, PEN, ul);
+        } else if ("gap" in t) atoms.push({ k: "sp", w: t.gap, g: t.gap });
+      }
+      const ls = [[]]; let x = 0;
+      for (const a of atoms) {
+        if (a.k === "br") { ls.push([]); x = 0; continue; }
+        if (x + a.w - (a.g || 0) > maxW + 0.5 && ls[ls.length - 1].length) { ls.push([]); x = 0; if (a.k === "sp" || a.s === " ") continue; }
+        ls[ls.length - 1].push(a); x += a.w;
+      }
+      return ls;
+    };
+    for (;;) { lines = build(); if (lines.length * lh <= r.h - 2 || size <= min) break; size -= 0.5; }
+    ctx.textBaseline = "middle";
+    let y = o.valign === "t" ? r.y + pad + lh / 2 : r.y + (r.h - lines.length * lh) / 2 + lh / 2;
+    for (const ln of lines) {
+      let x = r.x + pad;
+      if (o.align === "c") { const lw = ln.reduce((a, b) => a + b.w, 0) - (ln.length ? (ln[ln.length - 1].g || 0) : 0); x = r.x + (r.w - lw) / 2; }
+      for (const a of ln) {
+        if (a.k === "t") {
+          ctx.fillStyle = a.color; ctx.fillText(a.s, x, y);
+          if (a.ul) { ctx.strokeStyle = INK; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x, y + size * 0.62); ctx.lineTo(x + a.w, y + size * 0.62); ctx.stroke(); }
+        } else if (a.k === "cb") {
+          const b = size * 0.9, top = y - b / 2;
+          ctx.strokeStyle = INK; ctx.lineWidth = 0.9; ctx.strokeRect(x, top, b, b);
+          if (a.on) { ctx.strokeStyle = PEN; ctx.lineWidth = size * 0.17; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x + b * 0.12, y - b * 0.02); ctx.lineTo(x + b * 0.42, y + b * 0.32); ctx.lineTo(x + b * 1.08, y - b * 0.62); ctx.stroke(); ctx.lineCap = "butt"; }
+          ctx.fillStyle = INK; ctx.fillText(a.s, x + b + 3, y);
+        } else if (a.k === "circ") {
+          ctx.fillStyle = INK; ctx.fillText(a.s, x, y);
+          if (a.on) { ctx.strokeStyle = PEN; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(x + a.tw / 2, y, a.tw / 2 + 5, size * 0.82, 0, 0, Math.PI * 2); ctx.stroke(); }
+        } else if (a.k === "v") {
+          if (a.ul) { ctx.strokeStyle = INK; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x + 1, y + size * 0.62); ctx.lineTo(x + a.w - 1, y + size * 0.62); ctx.stroke(); }
+          ctx.fillStyle = PEN; ctx.fillText(a.s, x + (a.w - a.tw) / 2, y);
+        }
+        x += a.w;
+      }
+      y += lh;
+    }
+  }
+  // 小標籤＋填寫值的格子
+  function lv(r, lab, val, o = {}) {
+    frame(r); const lw = o.lw ?? 15;
+    text({ x: r.x + 1, y: r.y, w: lw, h: r.h }, lab, { size: o.ls ?? 8.5, pad: 1, lh: 1.12 });
+    text({ x: r.x + lw, y: r.y, w: r.w - lw, h: r.h }, val, { size: o.size ?? 11, color: PEN, pad: 2, min: 6.5, lh: 1.15 });
+  }
+  const label = (r, s, o = {}) => { frame(r, o.fill); text(r, s, { size: 11.5, ...o }); };
+  const value = (r, s, o = {}) => { frame(r); text(r, s, { size: 13, color: PEN, ...o }); };
+  const fl = (r, toks, o = {}) => { frame(r); flow(r, toks, o); };
+  return { ctx, R, frame, text, flow, lv, label, value, fl };
+}
+
+const fmtDate = d => (d || "").replace(/-/g, "/");
+const cb = (on, t, gap) => gap === undefined ? { cb: on, t } : { cb: on, t, gap };
+const has = (arr, v) => Array.isArray(arr) && arr.includes(v);
+
+function page1(P, s) {
+  const { R, frame, text, label, value, fl, lv } = P; let y = MY; const top = y;
+  // 標題
+  let h = 50;
+  label(R(0, 14, y, h), "面試人員資料表", { size: 23, bold: true });
+  fl(R(14, 17, y, h), ["面試日期：", { v: fmtDate(s.interviewDate), u: false }], { size: 11.5 }); y += h;
+  h = 36;
+  label(R(0, 2, y, h), "姓 名"); value(R(2, 7, y, h), s.name, { size: 15 });
+  label(R(7, 11, y, h), "應徵職務"); value(R(11, 17, y, h), s.position); y += h;
+  label(R(0, 2, y, h), "是否年滿18歲"); fl(R(2, 7, y, h), [cb(s.age18 === "是", "是", 26), cb(s.age18 === "否", "否")], { align: "c", size: 12 });
+  label(R(7, 10, y, h), "e-mail"); value(R(10, 17, y, h), s.email, { size: 12.5 }); y += h;
+  label(R(0, 2, y, h), "最高學歷"); value(R(2, 6, y, h), s.school, { size: 12.5 });
+  label(R(6, 7, y, h), "科系"); value(R(7, 12, y, h), s.major, { size: 12.5 });
+  fl(R(12, 17, y, h), [cb(s.grad === "畢業", "畢業", 22), cb(s.grad === "肄業", "肄業")], { align: "c", size: 12 }); y += h;
+  h = 46;
+  label(R(0, 2, y, h), "期望待遇"); value(R(2, 6, y, h), s.salary, { size: 12.5 });
+  fl(R(6, 12, y, h), ["手機：", { v: s.mobile, u: false }, "\n", "市話：", { v: s.tel, u: false }], { size: 12 });
+  fl(R(12, 17, y, h), ["希望服務門市：", { v: s.store, u: false }], { size: 12 }); y += h;
+  h = 27;
+  label(R(0, 2, y, h * 2), "通訊地址"); value(R(2, 8, y, h * 2), s.address, { size: 12.5, align: "l", pad: 6 });
+  fl(R(8, 17, y, h), ["能否配合加班", { gap: 28 }, cb(s.overtime === "是", "是", 26), cb(s.overtime === "否", "否")], { size: 12 });
+  fl(R(8, 17, y + h, h), ["可接受通勤時間：", { v: s.commuteTime, u: false }], { size: 12 }); y += h * 2;
+  // 工作型態等四組
+  const H4 = h * 4, opt = { size: 12, pad: 8 };
+  label(R(0, 1, y, H4), "工\n作\n型\n態");
+  ["正職", "兼職／計時", "假日工讀"].forEach((t, i) => fl(R(1, 5, y + i * h, h), [cb(has(s.workType, t), t)], opt));
+  fl(R(1, 5, y + 3 * h, h), [cb(has(s.workType, "其他"), "其他", 4), { v: has(s.workType, "其他") ? s.workTypeOther : "", u: false }], opt);
+  label(R(5, 6, y, H4), "可\n排\n班\n別");
+  ["早班", "晚班", "假日", "國定假日"].forEach((t, i) => fl(R(6, 10, y + i * h, h), [cb(has(s.shifts, t), t)], opt));
+  label(R(10, 12, y, H4), "通\n勤\n方\n式");
+  ["開車", "騎車", "大眾運輸"].forEach((t, i) => fl(R(12, 14, y + i * h, h), [cb(has(s.commute, t), t)], opt));
+  frame(R(12, 14, y + 3 * h, h));
+  label(R(14, 15, y, H4), "工\n作\n條\n件");
+  fl(R(15, 17, y, h), [cb(has(s.cond, "可久站"), "可久站")], opt);
+  fl(R(15, 17, y + h, h), [cb(has(s.cond, "可搬運重物"), "可搬運重物")], opt);
+  fl(R(15, 17, y + 2 * h, 2 * h), [cb(has(s.cond, "需個別討論"), "需個別討論"), "\n", { v: has(s.cond, "需個別討論") ? s.condNote : "", w: 104 }], opt);
+  y += H4;
+  // 工作經歷
+  h = 26; label(R(0, 17, y, h), "工作經歷 〈請以最近一份工作為先後順序列出，包括現在在職工作〉", { fill: SHADE, bold: true }); y += h;
+  h = 36;
+  label(R(0, 3, y, h), "工作期間\n〈起迄〉"); label(R(3, 5, y, h), "合計\n年資"); label(R(5, 9, y, h), "公司〈機關〉名稱");
+  label(R(9, 12, y, h), "任職部門/\n職稱"); label(R(12, 14, y, h), "薪給"); label(R(14, 17, y, h), "直屬主管"); y += h;
+  h = 29;
+  for (let i = 0; i < 5; i++) {
+    const j = s.jobs[i] || {}, nb = { u: false };
+    fl(R(0, 3, y, h * 2), [{ v: j.fromY, w: 32, ...nb }, "年", { v: j.fromM, w: 18, ...nb }, "月 ~", "\n",
+      ...(j.current ? [{ v: "迄今（在職中）", ...nb }] : [{ v: j.toY, w: 32, ...nb }, "年", { v: j.toM, w: 18, ...nb }, "月", { gap: 13 }])], { size: 11, align: "c", pad: 2 });
+    fl(R(3, 5, y, h * 2), [{ v: j.yrs, w: 16, ...nb }, "年", { v: j.mos, w: 16, ...nb }, "月"], { size: 11, align: "c", pad: 2 });
+    value(R(5, 9, y, h * 2), j.company, { size: 12.5 });
+    lv(R(9, 12, y, h), "部\n門", j.dept); lv(R(9, 12, y + h, h), "職\n稱", j.title);
+    [["月薪", j.monthly], ["年薪", j.yearly]].forEach(([lab, val], n) => {
+      const r = R(12, 14, y + n * h, h); frame(r);
+      text({ x: r.x + 2, y: r.y, w: 26, h }, lab, { size: 10, pad: 1 });
+      text({ x: r.x + r.w - 16, y: r.y, w: 14, h }, "元", { size: 10, pad: 1 });
+      text({ x: r.x + 28, y: r.y, w: r.w - 44, h }, val, { size: 11.5, color: PEN, pad: 1, min: 6.5 });
+    });
+    lv(R(14, 16, y, h), "姓\n名", j.bossName); lv(R(16, 17, y, h), "職\n稱", j.bossTitle);
+    lv(R(14, 17, y + h, h), "電話", j.bossTel, { lw: 26, ls: 10 });
+    y += h * 2;
+  }
+  h = 30;
+  label(R(0, 7, y, h), "本公司可否與您前主管(或現在)聯絡?", { size: 11.5 });
+  fl(R(7, 17, y, h), [cb(s.contactBoss === "可以", "可以", 20), cb(s.contactBoss === "不可", "不可", 22), "(本公司於閣下同意後才聯絡。)"], { size: 12, pad: 10 }); y += h;
+  h = 62;
+  label(R(0, 2, y, h), "工作技能\n或證照"); value(R(2, 17, y, h), s.skills, { size: 12.5, align: "l", pad: 8, lh: 1.4 }); y += h;
+  // 語文能力
+  h = 80;
+  label(R(0, 2, y, h), "語文能力");
+  const langCell = l => LSKILL.flatMap(([k, kn], i) => [kn, { gap: 12 }, cb(s[`lang_${l}_${k}`] === "精", "精"), cb(s[`lang_${l}_${k}`] === "普", "普"), cb(s[`lang_${l}_${k}`] === "差", "差"), ...(i < 3 ? ["\n"] : [])]);
+  label(R(2, 3, y, h), "中\n文"); fl(R(3, 7, y, h), langCell("zh"), { size: 11.5, pad: 10 });
+  label(R(7, 8, y, h), "英\n文"); fl(R(8, 13, y, h), langCell("en"), { size: 11.5, pad: 10 });
+  { const r = R(13, 14, y, h); frame(r); P.flow(r, ["其他", "\n", { v: s.langOther, w: 50 }], { size: 11, align: "c", pad: 3 }); }
+  fl(R(14, 17, y, h), langCell("ot"), { size: 11.5, pad: 10 }); y += h;
+  // 電腦技能
+  h = 46;
+  label(R(0, 2, y, h), "電腦技能");
+  [[2, 5], [5, 7], [7, 12], [12, 14], [14, 17]].forEach(([a, b], i) => {
+    const [k, name] = PCS[i], v = s["pc_" + k];
+    fl(R(a, b, y, h), [name, "\n", cb(v === "精", "精", 7), cb(v === "普", "普", 7), cb(v === "缺", "缺")], { size: 11, align: "c", pad: 2 });
+  }); y += h;
+  // 專業證照
+  h = 27;
+  label(R(0, 2, y, h * 4), "專業證照");
+  const c = t => has(s.certs, t), co = { size: 11.5, pad: 8 }, lvl = (t, k) => ({ v: c(t) ? s[k] : "", w: 24 });
+  fl(R(2, 17, y, h), [cb(c("電腦軟體應用"), "電腦軟體應用", 0), { v: c("電腦軟體應用") ? s.lv_pc : "", u: false }, "級", { gap: 12 },
+    ...["TQC WORD", "TQC EXCEL", "MOS WORD", "MOS EXCEL"].map(t => cb(c(t), t, 12))], co);
+  fl(R(2, 17, y + h, h), ["Photoshop", "Illustrator", "InDesign", "AutoCAD", "視覺傳達設計", "會計事務"].map(t => cb(c(t), t, 12)), co);
+  fl(R(2, 17, y + 2 * h, h), [cb(c("餐旅服務技術士"), "", 0), lvl("餐旅服務技術士", "lv_hosp"), "級餐旅服務技術士", { gap: 12 },
+    cb(c("西餐烹調技術士"), "", 0), lvl("西餐烹調技術士", "lv_west"), "級西餐烹調技術士", { gap: 12 },
+    cb(c("中餐烹調技術士"), "", 0), lvl("中餐烹調技術士", "lv_chi"), "級中餐烹調技術士"], co);
+  fl(R(2, 17, y + 3 * h, h), [cb(c("烘焙食品技術士"), "", 0), lvl("烘焙食品技術士", "lv_bake"), "級烘焙食品技術士", { gap: 12 },
+    cb(c("其他"), "其他", 2), { v: c("其他") ? s.certOther : "", w: 150 }], co);
+  y += h * 4;
+  outer(P, top, y); footer(P, s, 1);
+}
+
+function page2(P, s, sigImg) {
+  const { R, frame, text, label, value, fl, ctx } = P; let y = MY;
+  text({ x: GX[0], y, w: 300, h: 20 }, "面試人員資料表（續）", { size: 12.5, bold: true, align: "l", pad: 0 });
+  text({ x: GX[17] - 300, y, w: 300, h: 20 }, "姓名：" + (s.name || "＿＿＿＿＿＿"), { size: 11.5, align: "r", pad: 0 });
+  y += 24; const top = y; let h;
+  const q = { size: 11.5, align: "l", pad: 8 }, a = { size: 12, pad: 10 };
+  h = 28; label(R(0, 17, y, h), "請100字內簡單的自我介紹職業經歷", { fill: SHADE, bold: true }); y += h;
+  h = 215; value(R(0, 17, y, h), s.intro, { size: 13.5, align: "l", valign: "t", pad: 12, lh: 1.7 }); y += h;
+  h = 30;
+  label(R(0, 6, y, h), "工作場所全面禁菸，可否配合？", q); fl(R(6, 17, y, h), [cb(s.noSmoke === "可", "可", 20), cb(s.noSmoke === "否", "否")], a); y += h;
+  label(R(0, 6, y, h), "你曾否在本公司服務過?", q);
+  fl(R(6, 17, y, h), [cb(s.workedBefore === "有", "有", 16), cb(s.workedBefore === "無", "無", 16), "如有，請詳述：", { v: s.workedBefore === "有" ? s.workedBeforeNote : "", u: false }], a); y += h;
+  label(R(0, 6, y, h), "是否有親友正在本公司工作?", q);
+  fl(R(6, 17, y, h), [cb(s.relatives === "有", "有", 16), cb(s.relatives === "無", "無", 16), "如有，請詳述：", { v: s.relatives === "有" ? s.relativesNote : "", u: false }], a); y += h;
+  h = 40;
+  label(R(0, 6, y, h), "錄取後須依食品業相關法規完成體檢，\n可否配合？", q); fl(R(6, 17, y, h), [cb(s.healthCheck === "可", "可", 20), cb(s.healthCheck === "否", "否")], a); y += h;
+  h = 28; label(R(0, 17, y, h), "面試問卷", { fill: SHADE, bold: true, size: 12.5 }); y += h;
+  h = 34;
+  label(R(0, 6, y, h), "希望工作職稱", q);
+  fl(R(6, 12, y, h), ["A. ", { v: s.titleA, u: false }], a); fl(R(12, 17, y, h), ["B. ", { v: s.titleB, u: false }], a); y += h;
+  const span = (f, t) => (f || t) ? `${f || "　"} ~ ${t || "　"}` : "";
+  label(R(0, 6, y, h), "請圈選您可以排班的時間起迄", q);
+  label(R(6, 7, y, h), "平日"); value(R(7, 12, y, h), span(s.wdFrom, s.wdTo));
+  label(R(12, 13, y, h), "假日"); value(R(13, 17, y, h), span(s.weFrom, s.weTo)); y += h;
+  h = 32;
+  label(R(0, 6, y, h), "您喜歡自己的個性嗎?", q);
+  fl(R(6, 17, y, h), ["喜歡", "不喜歡", "兩者皆非"].map(t => cb(s.likeSelf === t, t, 20)), a); y += h;
+  h = 40;
+  label(R(0, 6, y, h), "您認為哪些特質對服務業最為重要?\n請選擇一項。", q);
+  fl(R(6, 17, y, h), ["A.對人親切", "B.個性開朗", "C.說話有禮貌", "D.率直"].map(t => ({ circ: s.trait === t, t, gap: 18 })), { size: 12, pad: 14 }); y += h;
+  h = 54;
+  label(R(0, 6, y, h), "職涯發展意願", q);
+  fl(R(6, 17, y, h), ["如果有機會，您會希望朝哪方面發展多職能？", "\n", ...["行銷業務", "行政專業", "人資發展", "商品企劃", "資訊管理", "管理職務"].map(t => cb(has(s.career, t), t, 9))], { size: 11.5, pad: 10, lh: 1.7 }); y += h;
+  h = 58;
+  fl(R(0, 17, y, h), ["請依照個人觀點排序：1最為重要，然後依序填入2,3,…...5(最不重要)", "\n",
+    ...RANKS.flatMap(r => [{ v: s.rank.includes(r) ? String(s.rank.indexOf(r) + 1) : "", w: 34 }, r, { gap: 20 }])], { size: 12, pad: 10, lh: 1.8 }); y += h;
+  h = 140;
+  const sd = (s.startDate || "").split("-"), study = s.study === "是", emp = s.employed === "是", ref = s.refCheck === "可", nf = s.field === "無法接受";
+  fl(R(0, 17, y, h), [
+    "1.是否有進修計畫？", { gap: 8 }, cb(s.study === "否", "否"), cb(study, "是", 0), "，預計於", { v: study && s.studyN ? `${s.studyN} ${s.studyUnit}` : "", w: 46 }, study && s.studyN ? "後進修" : "月/年後進修", { v: study ? s.studyWhat : "", w: 120 }, "學位/證照", "\n",
+    "2.是否仍在職？", { gap: 8 }, cb(s.employed === "否", "否"), cb(emp, "是", 0), "，錄取通知後須", { v: emp ? s.noticeDays : "", w: 36 }, "天才能上班", "\n",
+    "3.可否查詢您曾服務過的公司？", { gap: 8 }, cb(s.refCheck === "否", "否"), cb(ref, "可", 0), "，查詢電話：", { v: ref ? s.refTel : "", w: 100 }, " 公司名：", { v: ref ? s.refCompany : "", w: 110 }, "\n",
+    "4.可否接受外勤任務安排？", { gap: 8 }, cb(s.field === "可接受", "可接受", 16), cb(nf, "無法接受", 0), "，原因", { v: nf ? s.fieldReason : "", w: 250 }, "\n",
+    "5.若錄取，最快能夠報到的日期：", { v: sd[1] ? String(+sd[1]) : "", w: 36 }, "月", { v: sd[2] ? String(+sd[2]) : "", w: 36 }, "日"
+  ], { size: 12, pad: 10, lh: 2.05 }); y += h;
+  h = 150;
+  { const r = R(0, 17, y, h); frame(r); text(r, CONSENT, { size: 10.2, align: "l", pad: 10, lh: 1.62 }); } y += h;
+  h = 78;
+  { const r = R(0, 17, y, h); frame(r);
+    text({ x: r.x + 12, y: r.y, w: 60, h }, "簽名：", { size: 13, align: "l", pad: 0 });
+    const sx = r.x + 62, sw = 250, by = r.y + h - 16;
+    ctx.strokeStyle = INK; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx + sw, by); ctx.stroke();
+    if (sigImg) { const ih = h - 10, iw = ih * 3; ctx.drawImage(sigImg, sx + (sw - iw) / 2, r.y + 3, iw, ih); }
+    const fd = (s.fillDate || "").split("-"), nb = { u: false };
+    P.flow({ x: sx + sw + 20, y: r.y, w: r.x + r.w - (sx + sw + 20) - 8, h }, ["填表日期：", { v: fd[0] || "", w: 44, ...nb }, "年", { v: fd[1] ? String(+fd[1]) : "", w: 28, ...nb }, "月", { v: fd[2] ? String(+fd[2]) : "", w: 28, ...nb }, "日"], { size: 13, pad: 0 });
+  } y += h;
+  outer(P, top, y); footer(P, s, 2);
+}
+function outer(P, top, bottom) { const c = P.ctx; c.strokeStyle = INK; c.lineWidth = 1.8; c.strokeRect(GX[0], top, GX[17] - GX[0], bottom - top); }
+function footer(P, s, n) { P.text({ x: GX[0], y: A4.h - 26, w: GX[17] - GX[0], h: 16 }, `牧石餐飲　面試人員資料表　第 ${n} 頁，共 2 頁`, { size: 9, color: "#666666", align: "r", pad: 0 }); }
+
+function loadImage(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+async function renderPages(s) {
+  const sig = await loadImage(s.signature), out = [];
+  for (const n of [1, 2]) {
+    const c = document.createElement("canvas"); c.width = Math.round(A4.w * SCALE); c.height = Math.round(A4.h * SCALE);
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height); ctx.scale(SCALE, SCALE);
+    const P = painter(ctx); if (n === 1) page1(P, s); else page2(P, s, sig);
+    out.push({ url: c.toDataURL("image/jpeg", 0.9), w: c.width, h: c.height });
+    c.width = c.height = 0;
+  }
+  return out;
+}
+
+/* 把兩張 JPEG 包成 A4 兩頁的 PDF */
+function buildPdf(pages) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = d => { const u = typeof d === "string" ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const obj = (n, head, bin) => { offs[n] = len; put(`${n} 0 obj\n${head}\n`); if (bin) { put("stream\n"); put(bin); put("\nendstream\n"); } put("endobj\n"); };
+  put("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  const W = 595.28, H = 841.89, kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`);
+  pages.forEach((p, i) => {
+    const a = 3 + i * 3, bin = Uint8Array.from(atob(p.url.split(",")[1]), ch => ch.charCodeAt(0));
+    const content = enc.encode(`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`);
+    obj(a, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${a + 2} 0 R >> >> /Contents ${a + 1} 0 R >>`);
+    obj(a + 1, `<< /Length ${content.length} >>`, content);
+    obj(a + 2, `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>`, bin);
+  });
+  const n = 3 + pages.length * 3, xref = len;
+  let x = `xref\n0 ${n}\n0000000000 65535 f \n`;
+  for (let i = 1; i < n; i++) x += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  put(x + `trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+/* ---------- 產生、下載、分享 ---------- */
+let pdfBlob = null, dl = null;
+const inClaude = !!(window.claude && typeof window.claude.use === "function");
+const say = t => { $("status").textContent = t; };
+const fileName = () => `面試資料表_${(state.name || "未填姓名").trim().replace(/[\\/:*?"<>|\s]+/g, "")}_${(state.fillDate || today()).replace(/-/g, "")}.pdf`;
+function shareable() { try { return !inClaude && !!navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"], { type: "application/pdf" })], "a.pdf", { type: "application/pdf" })] }); } catch (e) { return false; } }
+function updateSaveUi() {
+  const canPdf = !inClaude || !!dl;
+  $("btnPdf").hidden = !canPdf; $("btnShare").hidden = !shareable();
+  $("saveNote").textContent = canPdf ? "檔名會帶上姓名與填表日期。下方是預覽。" : "這個畫面無法直接下載檔案。請長按下方兩張圖片，選「儲存」或「分享」，圖片一樣可以拿去 ibon 列印。";
+}
+async function generate() {
+  say("正在排版…");
+  try {
+    const pages = await renderPages(state);
+    $("pg1").src = pages[0].url; $("pg2").src = pages[1].url;
+    pdfBlob = buildPdf(pages); say(""); updateSaveUi();
+  } catch (e) { say("排版失敗，請返回上一步後再試一次。"); }
+}
+async function savePdf() {
+  if (!pdfBlob) return; const name = fileName();
+  if (dl) {
+    try { await dl.save({ filename: name, data: pdfBlob }); say("已儲存：" + name); }
+    catch (e) {
+      const code = e && e.code;
+      if (code === "declined") say("已取消儲存。");
+      else if (code === "rate_limited") say("請稍等幾秒再按一次。");
+      else { dl = null; updateSaveUi(); say("這個 App 無法儲存檔案，請長按下方圖片儲存，或改用瀏覽器開啟本頁。"); }
+    }
+    return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(pdfBlob); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000); say("已開始下載：" + name);
+}
+async function sharePdf() {
+  if (!pdfBlob) return;
+  try { await navigator.share({ files: [new File([pdfBlob], fileName(), { type: "application/pdf" })], title: "面試人員資料表" }); }
+  catch (e) { if (!e || e.name !== "AbortError") say("無法開啟分享，請改用下載。"); }
+}
+
+/* ---------- 啟動 ---------- */
+function start(data) {
+  const base = blank(), local = loadLocal(), hot = data && typeof data === "object" && "step" in data ? data : {};
+  state = Object.assign(base, local, hot);
+  if (!Array.isArray(state.jobs) || !state.jobs.length) state.jobs = [newJob()];
+  state.jobs = state.jobs.slice(0, MAX_JOBS).map(j => Object.assign(newJob(), j));
+  for (const k of ["workType", "shifts", "commute", "cond", "certs", "career", "rank"]) if (!Array.isArray(state[k])) state[k] = [];
+  buildStatic(); renderJobs(); wire(); drawSignature(); refresh();
+  if (state.step >= STEPS) generate();
+  if (inClaude) window.claude.use("downloads").then(d => { dl = d; if (state.step >= STEPS) updateSaveUi(); }).catch(() => {});
+}
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
