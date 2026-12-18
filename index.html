@@ -70,6 +70,13 @@ h3{margin:0;font-size:15px;font-weight:700}
 .hint{font-size:13px;color:var(--muted);font-weight:400}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row.three{grid-template-columns:1fr 1fr 1fr}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.slot{min-width:0;min-height:44px;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:13.5px;font-variant-numeric:tabular-nums}
+.slot[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:var(--on-pen);font-weight:700}
+.lrow{display:grid;grid-template-columns:4.4em 1fr 1fr;gap:10px;align-items:center}
+.unit{position:relative;display:block;min-width:0}
+.unit input{padding-right:2.3em}
+.unit > span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--pen);pointer-events:none}
 input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=number],select,textarea{
   width:100%;min-width:0;min-height:46px;padding:10px 12px;background:var(--sheet);color:var(--pen);
   border:1px solid var(--rule);border-bottom:2px solid var(--ink);border-radius:6px 6px 2px 2px;font-size:16px;-webkit-appearance:none;appearance:none}
@@ -118,8 +125,10 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 .sig canvas{display:block;width:100%;aspect-ratio:3/1;touch-action:none;cursor:crosshair}
 .sig span{position:absolute;left:12px;bottom:8px;font-size:13px;color:#7b848c;pointer-events:none}
 .consent{font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-line;margin:0}
-.remind{margin:0;padding:12px 14px;border-left:4px solid var(--stamp);background:var(--sheet);border-radius:0 8px 8px 0;font-size:14px}
-.remind b{color:var(--stamp)}
+.req{color:var(--stamp);font-weight:700;margin-left:3px}
+.field.bad > .lab{color:var(--stamp)}
+.field.bad input,.field.bad .opt{border-color:var(--stamp)}
+.need{margin:0 auto;padding-top:10px;font-size:14px;font-weight:600;color:var(--stamp)}
 
 /* 完成畫面 */
 .actions{display:flex;flex-direction:column;gap:10px}
@@ -158,9 +167,12 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 <!-- 1 -->
 <section class="step" data-title="基本資料">
   <h2>基本資料</h2>
-  <p class="lede">每一欄都可以選擇是否填寫，但請留下聯絡方式，方便通知面試結果。</p>
+  <p class="lede">標有 <span class="req" style="margin:0">*</span> 的欄位必填，其他欄位可以選擇是否填寫。</p>
   <div class="card">
-    <label class="field"><span class="lab">面試日期</span><input type="date" id="f_interviewDate" data-k="interviewDate"></label>
+    <div class="row">
+      <label class="field"><span class="lab">面試日期</span><input type="date" id="f_interviewDate" data-k="interviewDate"></label>
+      <label class="field"><span class="lab">面試時間</span><input type="time" id="f_interviewTime" data-k="interviewTime"></label>
+    </div>
     <label class="field"><span class="lab">姓名</span><input type="text" id="f_name" data-k="name" autocomplete="name"></label>
     <label class="field"><span class="lab">應徵職務</span><input type="text" id="f_position" data-k="position" placeholder="例：門市正職人員"></label>
     <div class="field"><span class="lab">是否年滿 18 歲</span><div class="opts" data-k="age18" data-opts="是|否"></div></div>
@@ -189,7 +201,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 <!-- 2 -->
 <section class="step" data-title="工作條件" hidden>
   <h2>工作條件</h2>
-  <p class="lede">符合的都可以勾選。</p>
+  <p class="lede">符合的都可以勾選。標有 <span class="req" style="margin:0">*</span> 的至少選一項。</p>
   <div class="card">
     <div class="field"><span class="lab">工作型態</span><div class="opts" data-k="workType" data-multi data-opts="正職|兼職／計時|假日工讀|其他"></div></div>
     <label class="field" data-if="workType:其他"><span class="lab">其他工作型態</span><input type="text" id="f_workTypeOther" data-k="workTypeOther"></label>
@@ -211,11 +223,11 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
   <h2>工作經歷</h2>
   <p class="lede">從最近一份工作開始填，包含目前在職的工作，最多五筆。沒有工作經驗可以直接下一步。</p>
   <div id="jobs" class="step"></div>
-  <button type="button" class="btn quiet" id="addJob">＋ 新增一筆工作經歷</button>
   <div class="card">
     <div class="field"><span class="lab">本公司可否與您前主管（或現在主管）聯絡？<br><span class="hint">本公司於您同意後才聯絡。</span></span>
       <div class="opts" data-k="contactBoss" data-opts="可以|不可"></div></div>
   </div>
+  <button type="button" class="btn quiet" id="addJob">＋ 新增一筆工作經歷</button>
 </section>
 
 <!-- 4 -->
@@ -271,14 +283,16 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
     </div>
   </div>
   <div class="card">
-    <span class="lab">可以排班的時間</span>
-    <div class="row">
-      <label class="field"><span class="hint">平日 開始</span><input type="time" id="f_wdFrom" data-k="wdFrom"></label>
-      <label class="field"><span class="hint">平日 結束</span><input type="time" id="f_wdTo" data-k="wdTo"></label>
+    <span class="lab">可以排班的時間<br><span class="hint">每一格是一小時，例如 10:00 代表 10:00 到 11:00。點一下選取，再點一下取消；也可以按住橫向滑過，一次選一排。</span></span>
+    <div class="field">
+      <div class="cardhead"><span class="lab">平日</span><span class="quick"><button type="button" class="mini" id="wdAll" data-slotall="wdSlots">全選</button><button type="button" class="mini" id="wdNone" data-slotnone="wdSlots">清除</button></span></div>
+      <div class="slots" id="wdSlots" data-slots="wdSlots" role="group" aria-label="平日可排班時段"></div>
+      <span class="hint" id="wdSlotsSum"></span>
     </div>
-    <div class="row">
-      <label class="field"><span class="hint">假日 開始</span><input type="time" id="f_weFrom" data-k="weFrom"></label>
-      <label class="field"><span class="hint">假日 結束</span><input type="time" id="f_weTo" data-k="weTo"></label>
+    <div class="field">
+      <div class="cardhead"><span class="lab">假日</span><span class="quick"><button type="button" class="mini" id="weAll" data-slotall="weSlots">全選</button><button type="button" class="mini" id="weNone" data-slotnone="weSlots">清除</button></span></div>
+      <div class="slots" id="weSlots" data-slots="weSlots" role="group" aria-label="假日可排班時段"></div>
+      <span class="hint" id="weSlotsSum"></span>
     </div>
   </div>
   <div class="card">
@@ -335,7 +349,6 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
     <div class="sig"><canvas id="sigPad" width="900" height="300" aria-label="簽名區"></canvas><span id="sigHint">請在此簽名</span></div>
     <label class="field"><span class="lab">填表日期</span><input type="date" id="f_fillDate" data-k="fillDate"></label>
   </div>
-  <p class="remind" id="remind" hidden></p>
 </section>
 
 </form>
@@ -372,7 +385,9 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 </div>
 </main>
 
-<nav class="bar"><div class="wrap">
+<nav class="bar">
+  <p class="need wrap" id="need" role="alert" hidden></p>
+  <div class="wrap">
   <button type="button" class="btn quiet" id="prev">上一步</button>
   <button type="button" class="btn primary" id="next">下一步</button>
 </div></nav>
@@ -390,16 +405,34 @@ const PCS = [["art", "美工繪圖"], ["web", "網頁編輯"], ["excel", "Excel�
 const RANKS = ["個人成長", "團隊和諧", "顧客滿意", "公司收入", "作業品質"];
 const CONSENT = "本人確認本表所填資料均屬實；如有不實，公司得依法處理。\n牧石餐飲（下稱公司）基於招募及人事管理之目的，蒐集、處理及利用您於本表填寫之個人資料（識別、聯絡、學經歷及工作條件等），\n於招募期間及錄取後之僱傭關係存續期間，在中華民國境內供公司招募及人事作業使用。\n您得依個人資料保護法向公司請求查詢、閱覽、補充或更正、製給複製本、停止蒐集處理利用或刪除您的個人資料。\n本表各欄位得自由選擇是否填寫；惟未提供聯絡方式及學經歷等必要資料，公司可能無法完成應徵評估。\n*未獲錄用者，本表自填表日起一年內銷毀。";
 
+/* 必填欄位：欄位代號 → [所在步驟, 名稱] */
+const REQUIRED = {
+  interviewDate: [0, "面試日期"], interviewTime: [0, "面試時間"],
+  name: [0, "姓名"], position: [0, "應徵職務"], age18: [0, "是否年滿 18 歲"], mobile: [0, "手機"], school: [0, "最高學歷"],
+  workType: [1, "工作型態"], shifts: [1, "可排班別"], noSmoke: [4, "禁菸可否配合"], healthCheck: [4, "體檢可否配合"]
+};
+const filled = k => { const v = state[k]; return Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== ""; };
+const missing = step => Object.keys(REQUIRED).filter(k => REQUIRED[k][0] === step && !filled(k));
+const fieldOf = k => document.querySelector(`#form [data-k="${k}"]`)?.closest(".field");
+
+const HOURS = Array.from({ length: 12 }, (_, i) => i + 10);   // 10:00 到 22:00，每格一小時
+const SLOTKEYS = ["wdSlots", "weSlots"];
+function ranges(arr) {       // [10,11,12,17,18] → "10:00~13:00、17:00~19:00"
+  const a = [...new Set(arr || [])].sort((x, y) => x - y), out = [];
+  for (let i = 0; i < a.length; i++) { let j = i; while (a[j + 1] === a[j] + 1) j++; out.push(`${pad2(a[i])}:00~${pad2(a[j] + 1)}:00`); i = j; }
+  return out.join("、");
+}
+
 const newJob = () => ({ fromY: "", fromM: "", toY: "", toM: "", current: false, yrs: "", mos: "", company: "", dept: "", title: "", monthly: "", yearly: "", bossName: "", bossTitle: "", bossTel: "" });
 function blank() {
   const s = {
-    step: 0, interviewDate: today(), name: "", position: "", age18: "", email: "", school: "", major: "", grad: "", salary: "",
+    step: 0, interviewDate: today(), interviewTime: "", name: "", position: "", age18: "", email: "", school: "", major: "", grad: "", salary: "",
     mobile: "", tel: "", store: "", address: "", overtime: "", commuteTime: "",
     workType: [], workTypeOther: "", shifts: [], commute: [], cond: [], condNote: "",
     jobs: [newJob()], contactBoss: "", skills: "", langOther: "",
     certs: [], lv_pc: "", lv_hosp: "", lv_west: "", lv_chi: "", lv_bake: "", certOther: "",
     intro: "", noSmoke: "", workedBefore: "", workedBeforeNote: "", relatives: "", relativesNote: "", healthCheck: "",
-    titleA: "", titleB: "", wdFrom: "", wdTo: "", weFrom: "", weTo: "", likeSelf: "", trait: "", career: [], rank: [],
+    titleA: "", titleB: "", wdFrom: "", wdTo: "", weFrom: "", weTo: "", wdSlots: [], weSlots: [], likeSelf: "", trait: "", career: [], rank: [],
     study: "", studyN: "", studyUnit: "個月", studyWhat: "", employed: "", noticeDays: "", refCheck: "", refTel: "", refCompany: "",
     field: "", fieldReason: "", startDate: "", signature: "", fillDate: today()
   };
@@ -470,6 +503,18 @@ function buildStatic() {
       const box = document.createElement("i"), sp = document.createElement("span"); sp.textContent = o; b.append(box, sp); g.append(b);
     });
   });
+  // 排班時段
+  for (const key of SLOTKEYS) for (const h of HOURS) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "slot"; b.id = `slot_${key}_${h}`; b.dataset.h = h;
+    b.textContent = pad2(h) + ":00"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", `${pad2(h)}:00 到 ${pad2(h + 1)}:00`);
+    $(key).append(b);
+  }
+  // 必填記號
+  for (const k of Object.keys(REQUIRED)) {
+    const f = fieldOf(k), lab = f && f.querySelector(".lab"); if (!lab) continue;
+    const st = document.createElement("span"); st.className = "req"; st.textContent = "*"; st.title = "必填"; lab.append(st);
+    const el = f.querySelector("[data-k]"); if (el) el.setAttribute("aria-required", "true");
+  }
   // 排序
   RANKS.forEach((r, i) => {
     const b = document.createElement("button"); b.type = "button"; b.id = "rank_" + i; b.dataset.r = r;
@@ -480,12 +525,12 @@ function buildStatic() {
 /* 工作經歷 */
 function yearOptions(sel, val) {
   const y = new Date().getFullYear();
-  let h = '<option value="">年</option>';
+  let h = '<option value="">　　年</option>';
   for (let i = y; i >= 1965; i--) h += `<option value="${i}">${i} 年</option>`;
   sel.innerHTML = h; sel.value = val || "";
 }
 function monthOptions(sel, val) {
-  let h = '<option value="">月</option>';
+  let h = '<option value="">　月</option>';
   for (let i = 1; i <= 12; i++) h += `<option value="${i}">${i} 月</option>`;
   sel.innerHTML = h; sel.value = val || "";
 }
@@ -498,19 +543,17 @@ function renderJobs() {
       <div class="cardhead"><span class="lab">第 ${i + 1} 筆${i === 0 ? "（最近一份工作）" : ""}</span>
         ${state.jobs.length > 1 ? `<button type="button" class="mini" id="j${i}_del" data-del="${i}">刪除</button>` : ""}</div>
       ${f("company", "公司（機關）名稱")}
-      <div class="row">
-        <label class="field"><span class="hint">開始 年</span><select id="j${i}_fromY" data-j="${i}:fromY"></select></label>
-        <label class="field"><span class="hint">開始 月</span><select id="j${i}_fromM" data-j="${i}:fromM"></select></label>
-      </div>
+      <div class="lrow"><span class="lab">入職日期</span>
+        <select id="j${i}_fromY" data-j="${i}:fromY" aria-label="入職日期 年"></select>
+        <select id="j${i}_fromM" data-j="${i}:fromM" aria-label="入職日期 月"></select></div>
+      <div class="lrow" ${j.current ? "hidden" : ""}><span class="lab">離職日期</span>
+        <select id="j${i}_toY" data-j="${i}:toY" aria-label="離職日期 年"></select>
+        <select id="j${i}_toM" data-j="${i}:toM" aria-label="離職日期 月"></select></div>
       <div class="opts"><button type="button" class="opt" id="j${i}_current" data-cur="${i}" aria-pressed="${j.current ? "true" : "false"}"><i></i><span>目前仍在職</span></button></div>
-      <div class="row" ${j.current ? "hidden" : ""}>
-        <label class="field"><span class="hint">結束 年</span><select id="j${i}_toY" data-j="${i}:toY"></select></label>
-        <label class="field"><span class="hint">結束 月</span><select id="j${i}_toM" data-j="${i}:toM"></select></label>
-      </div>
-      <div class="row">
-        ${f("yrs", "合計年資 年", 'inputmode="numeric"')}
-        ${f("mos", "合計年資 月", 'inputmode="numeric"')}
-      </div>
+      <div class="lrow"><span class="lab">合計年資</span>
+        <span class="unit"><input type="text" id="j${i}_yrs" data-j="${i}:yrs" inputmode="numeric" aria-label="合計年資 年"><span>年</span></span>
+        <span class="unit"><input type="text" id="j${i}_mos" data-j="${i}:mos" inputmode="numeric" aria-label="合計年資 月"><span>月</span></span></div>
+      <span class="hint" style="margin-top:-8px">選好入職、離職日期後自動帶入，也可以自己修改。</span>
       <div class="row">${f("dept", "任職部門")}${f("title", "職稱")}</div>
       <div class="row">${f("monthly", "月薪（元）", 'inputmode="numeric"')}${f("yearly", "年薪（元）", 'inputmode="numeric"')}</div>
       <div class="row">${f("bossName", "直屬主管 姓名")}${f("bossTitle", "直屬主管 職稱")}</div>
@@ -550,15 +593,15 @@ function refresh() {
     b.classList.toggle("set", n >= 0); b.firstChild.textContent = n >= 0 ? n + 1 : "";
     b.setAttribute("aria-label", n >= 0 ? `${r}，第 ${n + 1} 順位` : `${r}，尚未排序`);
   });
+  for (const key of SLOTKEYS) {
+    for (const h of HOURS) $(`slot_${key}_${h}`).setAttribute("aria-pressed", String(state[key].includes(h)));
+    $(key + "Sum").textContent = state[key].length ? "已選：" + ranges(state[key]) : "尚未選擇";
+  }
   const len = [...(state.intro || "")].length, cnt = $("introCount");
   cnt.textContent = `${len} / 100`; cnt.classList.toggle("over", len > 100);
   $("sigHint").hidden = !!state.signature;
-  const miss = [];
-  if (!state.name.trim()) miss.push("姓名");
-  if (!state.position.trim()) miss.push("應徵職務");
-  if (!state.mobile.trim() && !state.tel.trim()) miss.push("手機或市話");
-  const rm = $("remind"); rm.hidden = !miss.length; rm.textContent = "";
-  if (miss.length) { const b = document.createElement("b"); b.textContent = "還沒填寫："; rm.append(b, miss.join("、") + "。仍然可以產生表格，之後再用筆補上。"); }
+  for (const k of Object.keys(REQUIRED)) if (filled(k)) fieldOf(k)?.classList.remove("bad");
+  if (!document.querySelector("#form .field.bad")) $("need").hidden = true;
   showStep();
 }
 function showStep() {
@@ -572,8 +615,19 @@ function showStep() {
   $("prev").disabled = s === 0; $("prev").textContent = done ? "返回修改" : "上一步";
   $("next").hidden = done; $("next").textContent = s === STEPS - 1 ? "產生表格" : "下一步";
 }
+function flag(keys) {
+  keys.forEach(k => fieldOf(k)?.classList.add("bad"));
+  const n = $("need"); n.textContent = "還有必填欄位沒填：" + keys.map(k => REQUIRED[k][1]).join("、"); n.hidden = false;
+  const first = fieldOf(keys[0]); if (first) { first.scrollIntoView({ block: "center" }); first.querySelector("input,button")?.focus({ preventScroll: true }); }
+}
 function go(n) {
-  state.step = Math.max(0, Math.min(STEPS, n));
+  n = Math.max(0, Math.min(STEPS, n));
+  document.querySelectorAll("#form .field.bad").forEach(f => f.classList.remove("bad")); $("need").hidden = true;
+  for (let i = 0; i < n; i++) {             // 往後走之前，前面的必填都要填好
+    const m = missing(i);
+    if (m.length) { state.step = i; refresh(); save(); flag(m); return; }
+  }
+  state.step = n;
   refresh(); save(); window.scrollTo(0, 0);
   if (state.step === STEPS) generate();
 }
@@ -589,13 +643,15 @@ function wire() {
       if (/^(from|to)[YM]$/.test(key)) tenure(+i);
       save(); return;
     }
-    if (el.dataset.k && !el.hasAttribute("data-opts")) { state[el.dataset.k] = el.value; save(); if (el.dataset.k === "intro" || el.dataset.k === "name" || el.dataset.k === "position" || el.dataset.k === "mobile" || el.dataset.k === "tel") refresh(); }
+    if (el.dataset.k && !el.hasAttribute("data-opts")) { state[el.dataset.k] = el.value; save(); if (el.dataset.k === "intro" || el.dataset.k in REQUIRED) refresh(); }
   };
   form.addEventListener("input", onField); form.addEventListener("change", onField);
   form.addEventListener("click", e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.del) { state.jobs.splice(+t.dataset.del, 1); renderJobs(); save(); return; }
     if (t.dataset.cur) { const j = state.jobs[+t.dataset.cur]; j.current = !j.current; if (j.current) { j.toY = ""; j.toM = ""; } tenure(+t.dataset.cur); renderJobs(); save(); return; }
+    if (t.dataset.slotall) { state[t.dataset.slotall] = [...HOURS]; refresh(); save(); return; }
+    if (t.dataset.slotnone) { state[t.dataset.slotnone] = []; refresh(); save(); return; }
     if (t.dataset.fill) { const [l, v] = t.dataset.fill.split(":"); for (const [k] of LSKILL) state[`lang_${l}_${k}`] = v; refresh(); save(); return; }
     if (t.dataset.r) { const i = state.rank.indexOf(t.dataset.r); if (i >= 0) state.rank.splice(i, 1); else state.rank.push(t.dataset.r); refresh(); save(); return; }
     if (t.classList.contains("opt") && t.parentElement.dataset.k) {
@@ -621,7 +677,30 @@ function wire() {
       renderJobs(); drawSignature(); refresh(); window.scrollTo(0, 0);
     } else { armed = Date.now(); b.textContent = "再按一次，確定清除全部內容"; setTimeout(() => { if (armed) { armed = 0; b.textContent = "清除這份資料，換下一位填寫"; } }, 5000); }
   });
+  wireSlots();
   wireSignature();
+}
+/* 排班時段：點一下切換；按住橫向滑過可連續選取或取消 */
+function wireSlots() {
+  let active = null, paint = true;
+  const apply = (g, el) => {
+    const b = el && el.closest ? el.closest(".slot") : null; if (!b || b.parentElement !== g) return;
+    const h = +b.dataset.h, a = state[g.dataset.slots], i = a.indexOf(h);
+    if (paint && i < 0) a.push(h); else if (!paint && i >= 0) a.splice(i, 1); else return;
+    a.sort((x, y) => x - y); refresh(); save();
+  };
+  document.querySelectorAll(".slots").forEach(g => {
+    g.addEventListener("pointerdown", e => {
+      const b = e.target.closest(".slot"); if (!b) return;
+      active = g; paint = !state[g.dataset.slots].includes(+b.dataset.h); apply(g, b);
+    });
+    g.addEventListener("pointermove", e => { if (active === g) apply(g, document.elementFromPoint(e.clientX, e.clientY)); });
+    g.addEventListener("click", e => {          // 鍵盤操作（Enter／空白鍵）
+      const b = e.target.closest(".slot"); if (!b || e.detail !== 0) return;
+      paint = !state[g.dataset.slots].includes(+b.dataset.h); apply(g, b);
+    });
+  });
+  for (const ev of ["pointerup", "pointercancel"]) window.addEventListener(ev, () => { active = null; });
 }
 
 /* ---------- 簽名 ---------- */
@@ -653,7 +732,7 @@ const COLW = [49, 32, 40, 40, 40, 49, 68, 51, 39, 39, 12, 36, 43, 72, 36, 28, 10
 const GX = (() => { const k = (A4.w - 2 * MX) / COLW.reduce((a, b) => a + b, 0), a = [MX]; COLW.forEach(w => a.push(a[a.length - 1] + w * k)); return a; })();
 const INK = "#111111", PEN = "#12307a", SHADE = "#ececec";
 const PFONT = '"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","Heiti TC","WenQuanYi Zen Hei",sans-serif';
-const TOKEN = /[A-Za-z0-9@._\-+\/:#%&$,]+|./gu;
+const TOKEN = /[A-Za-z0-9@._\-+\/:#%&$,~]+|./gu;
 
 function painter(ctx) {
   const font = (size, bold) => { ctx.font = `${bold ? "700 " : ""}${size}px ${PFONT}`; };
@@ -667,7 +746,7 @@ function painter(ctx) {
     for (const para of String(str).split("\n")) {
       let line = "";
       for (const t of para.match(TOKEN) || []) {
-        if (ctx.measureText(line + t).width <= maxW) { line += t; continue; }
+        if (ctx.measureText(line + t).width <= maxW || (line && "、，。；：）」".includes(t))) { line += t; continue; }   // 標點不放行首
         if (line) { out.push(line); line = ""; }
         if (t === " ") continue;
         if (ctx.measureText(t).width <= maxW) { line = t; continue; }
@@ -763,7 +842,7 @@ function page1(P, s) {
   // 標題
   let h = 50;
   label(R(0, 14, y, h), "面試人員資料表", { size: 23, bold: true });
-  fl(R(14, 17, y, h), ["面試日期：", { v: fmtDate(s.interviewDate), u: false }], { size: 11.5 }); y += h;
+  fl(R(14, 17, y, h), ["面試日期：", { v: fmtDate(s.interviewDate), u: false }, "\n", "面試時間：", { v: s.interviewTime, u: false }], { size: 11.5 }); y += h;
   h = 36;
   label(R(0, 2, y, h), "姓 名"); value(R(2, 7, y, h), s.name, { size: 15 });
   label(R(7, 11, y, h), "應徵職務"); value(R(11, 17, y, h), s.position); y += h;
@@ -874,10 +953,9 @@ function page2(P, s, sigImg) {
   h = 34;
   label(R(0, 6, y, h), "希望工作職稱", q);
   fl(R(6, 12, y, h), ["A. ", { v: s.titleA, u: false }], a); fl(R(12, 17, y, h), ["B. ", { v: s.titleB, u: false }], a); y += h;
-  const span = (f, t) => (f || t) ? `${f || "　"} ~ ${t || "　"}` : "";
   label(R(0, 6, y, h), "請圈選您可以排班的時間起迄", q);
-  label(R(6, 7, y, h), "平日"); value(R(7, 12, y, h), span(s.wdFrom, s.wdTo));
-  label(R(12, 13, y, h), "假日"); value(R(13, 17, y, h), span(s.weFrom, s.weTo)); y += h;
+  label(R(6, 7, y, h), "平日"); value(R(7, 12, y, h), ranges(s.wdSlots), { size: 12, min: 8, lh: 1.25, pad: 6 });
+  label(R(12, 13, y, h), "假日"); value(R(13, 17, y, h), ranges(s.weSlots), { size: 12, min: 8, lh: 1.25, pad: 6 }); y += h;
   h = 32;
   label(R(0, 6, y, h), "您喜歡自己的個性嗎?", q);
   fl(R(6, 17, y, h), ["喜歡", "不喜歡", "兩者皆非"].map(t => cb(s.likeSelf === t, t, 20)), a); y += h;
@@ -998,6 +1076,15 @@ function start(data) {
   if (!Array.isArray(state.jobs) || !state.jobs.length) state.jobs = [newJob()];
   state.jobs = state.jobs.slice(0, MAX_JOBS).map(j => Object.assign(newJob(), j));
   for (const k of ["workType", "shifts", "commute", "cond", "certs", "career", "rank"]) if (!Array.isArray(state[k])) state[k] = [];
+  for (const [key, f, t] of [["wdSlots", "wdFrom", "wdTo"], ["weSlots", "weFrom", "weTo"]]) {   // 舊草稿的起迄時間轉成時段
+    if (!Array.isArray(state[key])) state[key] = [];
+    if (!state[key].length && state[f] && state[t]) {
+      const a = parseInt(state[f], 10), b = parseInt(state[t], 10) + (+String(state[t]).slice(3) > 0 ? 1 : 0);
+      for (let h = a; h < b; h++) state[key].push(h);
+    }
+    state[f] = state[t] = "";
+    state[key] = state[key].filter(h => HOURS.includes(h));   // 只保留目前開放的時段
+  }
   buildStatic(); renderJobs(); wire(); drawSignature(); refresh();
   if (state.step >= STEPS) generate();
   if (inClaude) window.claude.use("downloads").then(d => { dl = d; if (state.step >= STEPS) updateSaveUi(); }).catch(() => {});
