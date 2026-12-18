@@ -209,7 +209,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
   <h2>工作條件</h2>
   <p class="lede">符合的都可以勾選。標有 <span class="req" style="margin:0">*</span> 的至少選一項。</p>
   <div class="card">
-    <div class="field"><span class="lab">工作型態</span><div class="opts" data-k="workType" data-multi data-opts="正職|兼職／計時|假日工讀|其他"></div></div>
+    <div class="field"><span class="lab">工作型態</span><span class="hint" style="margin-top:-4px">可複選</span><div class="opts" data-k="workType" data-multi data-opts="正職|兼職／計時|假日工讀|洗碗工讀|其他"></div></div>
     <label class="field" data-if="workType:其他"><span class="lab">其他工作型態</span><input type="text" id="f_workTypeOther" data-k="workTypeOther"></label>
   </div>
   <div class="card">
@@ -883,8 +883,9 @@ function page1(P, s) {
   // 工作型態等四組
   const H4 = h * 4, opt = { size: 12, pad: 8 };
   label(R(0, 1, y, H4), "工\n作\n型\n態");
-  ["正職", "兼職／計時", "假日工讀"].forEach((t, i) => fl(R(1, 5, y + i * h, h), [cb(has(s.workType, t), t)], opt));
-  fl(R(1, 5, y + 3 * h, h), [cb(has(s.workType, "其他"), "其他", 4), { v: has(s.workType, "其他") ? s.workTypeOther : "", u: false }], opt);
+  const h5 = H4 / 5;     // 工作型態有五項，同樣高度內排五列
+  ["正職", "兼職／計時", "假日工讀", "洗碗工讀"].forEach((t, i) => fl(R(1, 5, y + i * h5, h5), [cb(has(s.workType, t), t)], opt));
+  fl(R(1, 5, y + 4 * h5, h5), [cb(has(s.workType, "其他"), "其他", 4), { v: has(s.workType, "其他") ? s.workTypeOther : "", u: false }], opt);
   label(R(5, 6, y, H4), "可\n排\n班\n別");
   ["早班", "晚班", "假日", "國定假日"].forEach((t, i) => fl(R(6, 10, y + i * h, h), [cb(has(s.shifts, t), t)], opt));
   label(R(10, 12, y, H4), "通\n勤\n方\n式");
