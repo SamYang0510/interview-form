@@ -70,8 +70,8 @@ h3{margin:0;font-size:15px;font-weight:700}
 .hint{font-size:13px;color:var(--muted);font-weight:400}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row.three{grid-template-columns:1fr 1fr 1fr}
-.slots{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.slot{min-width:0;min-height:44px;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:12.5px;font-variant-numeric:tabular-nums}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.slot{min-width:0;min-height:44px;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:clamp(12px,3.6vw,14px);font-variant-numeric:tabular-nums}
 .slot[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:var(--on-pen);font-weight:700}
 .lrow{display:grid;grid-template-columns:4.4em 1fr 1fr;gap:10px;align-items:center}
 .auto{grid-column:2 / 4;min-height:46px;display:flex;align-items:center;padding:10px 12px;border:1px dashed var(--rule);border-radius:6px;color:var(--pen);font-variant-numeric:tabular-nums}
@@ -150,6 +150,36 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 .bar .btn{flex:1}
 .bar #prev{flex:0 0 34%}
 .privacy{margin:18px 0 0;font-size:12.5px;color:var(--muted)}
+/* AI 工具使用調查 */
+.airow{display:flex;flex-direction:column;gap:8px}
+.airow + .airow{border-top:1px solid var(--rule);margin-top:16px;padding-top:12px}
+.airow .cardhead{min-height:46px}
+.ainame{font-weight:700;font-size:16px}
+.opts.stack{flex-direction:column}
+.opts.stack .opt{width:100%}
+.opt small{display:block;font-size:13px;opacity:.72;margin-top:2px}
+.aipart3{display:flex;flex-direction:column;gap:8px}
+.aigrid{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.aicard{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.aihead{font-weight:700;font-size:16px}
+.aitier{display:grid;grid-template-columns:2.6em 1fr;gap:8px;align-items:start}
+.aitier .tl{font-size:14px;font-weight:600;padding-top:13px}
+.rowlab,.aicorner{display:none}
+.ainone{margin:0}
+@media (min-width:900px){
+  .aipart3{width:min(1040px,calc(100vw - 64px));margin-left:50%;transform:translateX(-50%)}
+  .aigrid{display:grid;grid-template-columns:4.6em repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+  .aicard{display:contents}
+  .aihead,.aitier,.rowlab,.aicorner,.ainone{background:var(--sheet);padding:12px}
+  .aihead{grid-row:1;grid-column:var(--c);text-align:center}
+  .aitier{display:block;grid-column:var(--c);grid-row:var(--r)}
+  .aitier .tl{display:none}
+  .aitier .opts{flex-direction:column}
+  .aitier .opt{width:100%}
+  .rowlab{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:var(--r);font-weight:700}
+  .aicorner{display:block;grid-row:1;grid-column:1}
+  .ainone{grid-column:var(--c);grid-row:2 / 5}
+}
 @media (max-width:380px){.row.three{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:no-preference){.opt,.btn,.steps button::before{transition:background-color .12s,border-color .12s}}
 </style>
@@ -255,14 +285,19 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
   <div class="card">
     <label class="field"><span class="lab">證照名稱與級別<br><span class="hint">有的話請直接打字；沒有可以留空。</span></span><textarea id="f_certText" data-k="certText" rows="3" placeholder="例：丙級中餐烹調技術士、丙級烘焙食品技術士、TQC Excel、MOS Word、Photoshop ACP"></textarea></label>
   </div>
-  <h3>AI 使用經驗</h3>
+  <h3>AI 工具使用調查</h3>
   <div class="card">
-    <div class="field"><span class="lab">用過哪些 AI 工具？<span class="hint">（可複選，沒用過可以不選）</span></span>
-      <div class="opts" data-k="aiUsed" data-multi data-opts="ChatGPT|Claude|Gemini|Grok"></div></div>
-    <div class="field" data-if="aiUsed:ChatGPT"><span class="lab">ChatGPT 用過的功能<span class="hint">（可複選）</span></span><div class="opts" data-k="ai_chatgpt" data-multi data-opts="文字問答|文案寫作|圖片生成|語音對話|檔案分析|深入研究|寫程式|自訂 GPT"></div></div>
-    <div class="field" data-if="aiUsed:Claude"><span class="lab">Claude 用過的功能<span class="hint">（可複選）</span></span><div class="opts" data-k="ai_claude" data-multi data-opts="文字問答|文案寫作|檔案分析|Artifacts|Projects|深入研究|寫程式|Claude Code"></div></div>
-    <div class="field" data-if="aiUsed:Gemini"><span class="lab">Gemini 用過的功能<span class="hint">（可複選）</span></span><div class="opts" data-k="ai_gemini" data-multi data-opts="文字問答|文案寫作|圖片生成|影片生成|檔案分析|深入研究|Google 文件整合|Gems"></div></div>
-    <div class="field" data-if="aiUsed:Grok"><span class="lab">Grok 用過的功能<span class="hint">（可複選）</span></span><div class="opts" data-k="ai_grok" data-multi data-opts="文字問答|文案寫作|圖片生成|語音對話|即時搜尋|深入搜尋"></div></div>
+    <span class="lab">一、使用頻率<span class="hint">（每個 AI 選一個）</span></span>
+    <div id="aiFreq"></div>
+  </div>
+  <div class="card">
+    <div class="field"><span class="lab">二、你平常怎麼下指令？<span class="hint">（可複選）</span></span>
+      <div class="opts stack" data-k="aiPrompt" data-multi data-opts="簡單提問|追問修改|指定格式|提供範例|設定角色"></div></div>
+  </div>
+  <div class="aipart3">
+    <span class="lab">三、用過的功能<span class="hint">（可複選）</span></span>
+    <span class="hint">只勾實際用過的，面試會請你現場示範。</span>
+    <div class="aigrid" id="aiGrid"></div>
   </div>
 </section>
 
@@ -297,7 +332,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
     </div>
   </div>
   <div class="card">
-    <span class="lab">可以排班的時間<br><span class="hint">把可以上班的時間都點起來，例如 10:00 到 14:00 可以，就從 10:00 點到 14:00。再點一下取消；也可以按住橫向滑過，一次選一排。</span></span>
+    <span class="lab">可以排班的時間<br><span class="hint">每一格是兩小時，把可以上班的時段點起來。再點一下取消；也可以按住橫向滑過，一次選一排。</span></span>
     <div class="field">
       <div class="cardhead"><span class="lab">平日</span><span class="quick"><button type="button" class="mini" id="wdAll" data-slotall="wdSlots">全選</button><button type="button" class="mini" id="wdNone" data-slotnone="wdSlots">清除</button></span></div>
       <div class="slots" id="wdSlots" data-slots="wdSlots" role="group" aria-label="平日可排班時段"></div>
@@ -416,7 +451,19 @@ const MAX_JOBS = 5;
 const LANGS = [["zh", "中文"], ["en", "英文"], ["ot", "其他語言"]];
 const LSKILL = [["l", "聽"], ["s", "說"], ["r", "讀"], ["w", "寫"]];
 const SPS = [["ai", "AI Vibe Coding"], ["art", "設計美工繪圖"], ["sheet", "Google Sheet 製表"], ["doc", "各項文書處理"], ["admin", "行政業務"]];
-const AIS = [["ChatGPT", "ai_chatgpt"], ["Claude", "ai_claude"], ["Gemini", "ai_gemini"], ["Grok", "ai_grok"]];
+/* AI 工具使用調查：[代號, 名稱, [應用, 進階, 代理]] */
+const AIS = [
+  ["chatgpt", "ChatGPT", [["Voice 語音", "Images 生圖", "Slides 簡報", "Pages 文件"], ["Plugins", "Projects", "Deep Research", "排程任務"], ["Codex", "Dot"]]],
+  ["claude", "Claude", [["語音", "Design 設計"], ["Connectors 串接", "Projects", "Skills"], ["Code", "Duet", "Chrome 擴充"]]],
+  ["gemini", "Gemini", [["Live 語音", "Nano Banana 生圖", "Omni／Veo 影片", "Canvas"], ["Connected Apps 串接", "Skills（原 Gems）", "Notebook（原 NotebookLM）"], ["Agent", "Antigravity"]]],
+  ["grok", "Grok", [["Voice 語音", "Imagine 圖片", "Imagine 影片"], ["Projects", "Skills", "Connectors 串接", "Automations 排程"], ["Grok Bot"]]]
+];
+const TIERS = ["應用", "進階", "代理"];
+const PROMPTS = [["簡單提問", "打一句話問，拿到答案就結束"], ["追問修改", "不滿意會要它重寫、縮短、改語氣"], ["指定格式", "要求表格、條列、字數"], ["提供範例", "貼範例請它照著寫"], ["設定角色", "先講清楚它是誰、對象是誰"]];
+const AI_KEYS = ["aiPrompt", ...AIS.flatMap(([id]) => ["aiPaid_" + id, `ai_${id}_1`, `ai_${id}_2`, `ai_${id}_3`])];
+const aiNone = (s, id) => s["aiFreq_" + id] === "沒用過";
+/* 程度＝勾到的最高等級：應用 1／進階 2／代理 3，都沒勾或沒用過為 0 */
+const aiLevel = (s, id) => aiNone(s, id) ? 0 : [3, 2, 1].find(t => (s[`ai_${id}_${t}`] || []).length) || 0;
 const RANKS = ["個人成長", "團隊和諧", "顧客滿意", "薪資收入", "工作品質"];
 const CONSENT = "本人確認本表所填資料均屬實；如有不實，公司得依法處理。\n本公司基於招募及人事管理之目的，蒐集、處理及利用您於本表填寫之個人資料（識別、聯絡、學經歷及工作條件等），\n於招募期間及錄取後之僱傭關係存續期間，在中華民國境內供公司招募及人事作業使用。\n您得依個人資料保護法向公司請求查詢、閱覽、補充或更正、製給複製本、停止蒐集處理利用或刪除您的個人資料。\n本表各欄位得自由選擇是否填寫；惟未提供聯絡方式及學經歷等必要資料，公司可能無法完成應徵評估。\n*線上表單不會留存紀錄，列印繳交後正本，自填表日起一年內自動銷毀。";
 
@@ -437,11 +484,11 @@ const filled = k => { if (k === "birth") { const b = birthInfo(state); return !!
 const missing = step => Object.keys(REQUIRED).filter(k => REQUIRED[k][0] === step && !filled(k));
 const fieldOf = k => document.querySelector(`#form [data-k="${k === "birth" ? "birthY" : k}"]`)?.closest(".field");
 
-const HOURS = Array.from({ length: 13 }, (_, i) => i + 10);   // 10:00 到 22:00，每格是一個整點
+const HOURS = [10, 12, 14, 16, 18, 20];   // 10:00 到 22:00，每格兩小時，數字是起點
 const SLOTKEYS = ["wdSlots", "weSlots"];
-function ranges(arr) {       // [10,11,12,13,17,18] → "10:00~13:00、17:00~18:00"；單獨一個整點就只寫那個時間
+function ranges(arr) {       // [10,12,18] → "10:00~14:00、18:00~20:00"
   const a = [...new Set(arr || [])].sort((x, y) => x - y), out = [];
-  for (let i = 0; i < a.length; i++) { let j = i; while (a[j + 1] === a[j] + 1) j++; out.push(j > i ? `${pad2(a[i])}:00~${pad2(a[j])}:00` : `${pad2(a[i])}:00`); i = j; }
+  for (let i = 0; i < a.length; i++) { let j = i; while (a[j + 1] === a[j] + 2) j++; out.push(`${pad2(a[i])}:00~${pad2(a[j] + 2)}:00`); i = j; }
   return out.join("、");
 }
 
@@ -455,7 +502,7 @@ function blank() {
     mobile: "", tel: "", store: "", address: "", overtime: "", commuteTime: "",
     workType: [], workTypeOther: "", shifts: [], commute: [], cond: [], condNote: "",
     jobs: [newJob()], contactBoss: "", skills: "", langOther: "",
-    certText: "", aiUsed: [], ai_chatgpt: [], ai_claude: [], ai_gemini: [], ai_grok: [], slotV: 2,
+    certText: "", slotV: 3,
     intro: "", noSmoke: "", workedBefore: "", workedBeforeNote: "", relatives: "", relativesNote: "", healthCheck: "",
     titleA: "", titleB: "", wdFrom: "", wdTo: "", weFrom: "", weTo: "", wdSlots: [], weSlots: [], likeSelf: "", trait: "", career: [], rank: [],
     study: "", studyN: "", studyUnit: "個月", studyWhat: "", employed: "", noticeDays: "", refCheck: "", refTel: "", refCompany: "",
@@ -463,16 +510,19 @@ function blank() {
   };
   for (const [l] of LANGS) for (const [k] of LSKILL) s[`lang_${l}_${k}`] = "";
   for (const [p] of SPS) s[`sp_${p}`] = "";
+  for (const k of AI_KEYS) s[k] = [];
+  for (const [id] of AIS) s["aiFreq_" + id] = "";
   return s;
 }
 let state = blank();
 
 /* ---------- 儲存草稿（只在這台裝置） ---------- */
 let saveTimer = 0;
-function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }, 250);
-}
+function writeDraft() { clearTimeout(saveTimer); saveTimer = 0; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(writeDraft, 250); }
+/* 切到別的 App 或關掉頁面時，還沒寫入的修改先存起來 */
+addEventListener("pagehide", () => { if (saveTimer) writeDraft(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && saveTimer) writeDraft(); });
 function loadLocal() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
 
 /* ---------- 建立動態欄位 ---------- */
@@ -521,20 +571,38 @@ function buildStatic() {
     $("sp").append(sp, g);
   }
   // 勾選群組
+  // AI 工具使用調查
+  { const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const opts = (k, list, extra) => { const g = mk("div", "opts" + (extra || "")); g.dataset.k = k; g.dataset.opts = list.join("|"); return g; };
+    const grid = $("aiGrid"); grid.append(mk("span", "aicorner"));
+    TIERS.forEach((t, i) => { const l = mk("span", "rowlab", t); l.style.setProperty("--r", i + 2); grid.append(l); });
+    AIS.forEach(([id, name, tiers], n) => {
+      const row = mk("div", "airow"), head = mk("div", "cardhead"), paid = opts("aiPaid_" + id, ["付費版"]);
+      paid.dataset.multi = ""; paid.id = "aipaid_" + id; paid.setAttribute("aria-label", name + " 付費版");
+      const freq = opts("aiFreq_" + id, ["沒用過", "偶爾", "每週", "每天"], " seg"); freq.setAttribute("aria-label", name + " 使用頻率");
+      head.append(mk("span", "ainame", name), paid); row.append(head, freq); $("aiFreq").append(row);
+      const card = mk("div", "aicard"); card.id = "aicard_" + id; card.style.setProperty("--c", n + 2); card.append(mk("div", "aihead", name));
+      tiers.forEach((list, t) => {
+        const box = mk("div", "aitier"), g = opts(`ai_${id}_${t + 1}`, list); g.dataset.multi = ""; g.setAttribute("aria-label", `${name} ${TIERS[t]}`);
+        box.style.setProperty("--r", t + 2); box.append(mk("span", "tl", TIERS[t]), g); card.append(box);
+      });
+      const none = mk("p", "ainone hint", "第一部分選了「沒用過」，這裡不用填。"); none.hidden = true; card.append(none); grid.append(card);
+    }); }
   document.querySelectorAll("[data-opts]").forEach(g => {
-    g.setAttribute("role", "group");
+    const label = g.getAttribute("aria-label"); g.setAttribute("role", "group"); if (label) g.setAttribute("aria-label", label);
     g.dataset.opts.split("|").forEach((o, i) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.id = `f_${g.dataset.k}_${i}`; b.dataset.v = o;
       b.setAttribute("aria-pressed", "false");
       const box = document.createElement("i"), sp = document.createElement("span"); sp.textContent = o; b.append(box, sp); g.append(b);
     });
   });
+  PROMPTS.forEach(([name, desc], i) => { const sp = $("f_aiPrompt_" + i).lastChild, sm = document.createElement("small"); sm.textContent = desc; sp.append(sm); });
   // 技能快選
   SKILL_TAGS.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "mini"; b.id = "skill_" + i; b.dataset.skill = t; b.textContent = t; b.setAttribute("aria-pressed", "false"); $("skillTags").append(b); });
   // 排班時段
   for (const key of SLOTKEYS) for (const h of HOURS) {
     const b = document.createElement("button"); b.type = "button"; b.className = "slot"; b.id = `slot_${key}_${h}`; b.dataset.h = h;
-    b.textContent = pad2(h) + ":00"; b.setAttribute("aria-pressed", "false"); 
+    b.textContent = `${pad2(h)}:00~${pad2(h + 2)}:00`; b.setAttribute("aria-pressed", "false");
     $(key).append(b);
   }
   // 必填記號
@@ -621,6 +689,11 @@ function refresh() {
     b.classList.toggle("set", n >= 0); b.firstChild.textContent = n >= 0 ? n + 1 : "";
     b.setAttribute("aria-label", n >= 0 ? `${r}，第 ${n + 1} 順位` : `${r}，尚未排序`);
   });
+  for (const [id] of AIS) {       // 選「沒用過」就收起這個 AI 的功能勾選與付費版
+    const none = aiNone(state, id), card = $("aicard_" + id);
+    card.querySelectorAll(".aitier").forEach(t => { t.hidden = none; }); card.querySelector(".ainone").hidden = !none;
+    $("aipaid_" + id).hidden = none;
+  }
   for (const key of SLOTKEYS) {
     for (const h of HOURS) $(`slot_${key}_${h}`).setAttribute("aria-pressed", String(state[key].includes(h)));
     $(key + "Sum").textContent = state[key].length ? "已選：" + ranges(state[key]) : "尚未選擇";
@@ -934,13 +1007,13 @@ function page1(P, s) {
     lv(R(14, 17, y + h, h), "電話", j.bossTel, { lw: 26, ls: 10 });
     y += h * 2;
   }
-  h = 30;
+  h = 36;
   label(R(0, 7, y, h), "本公司可否與您前主管(或現在)聯絡?", { size: 11.5 });
   fl(R(7, 17, y, h), [cb(s.contactBoss === "可以", "可以", 20), cb(s.contactBoss === "不可", "不可", 22), "(本公司於閣下同意後才聯絡。)"], { size: 12, pad: 10 }); y += h;
-  h = 62;
+  h = 88;
   label(R(0, 2, y, h), "工作經驗之\n技能或證照", { size: 11 }); value(R(2, 17, y, h), s.skills, { size: 12.5, align: "l", pad: 8, lh: 1.4 }); y += h;
   // 語文能力
-  h = 80;
+  h = 88;
   label(R(0, 2, y, h), "語文能力");
   const langCell = l => LSKILL.flatMap(([k, kn], i) => [kn, { gap: 12 }, cb(s[`lang_${l}_${k}`] === "精", "精"), cb(s[`lang_${l}_${k}`] === "普", "普"), cb(s[`lang_${l}_${k}`] === "差", "差"), ...(i < 3 ? ["\n"] : [])]);
   label(R(2, 3, y, h), "中\n文"); fl(R(3, 7, y, h), langCell("zh"), { size: 11.5, pad: 10 });
@@ -948,24 +1021,15 @@ function page1(P, s) {
   { const r = R(13, 14, y, h); frame(r); P.flow(r, ["其他", "\n", { v: s.langOther, w: 50 }], { size: 11, align: "c", pad: 3 }); }
   fl(R(14, 17, y, h), langCell("ot"), { size: 11.5, pad: 10 }); y += h;
   // 特殊技能
-  h = 46;
+  h = 52;
   label(R(0, 2, y, h), "特殊技能");
   [[2, 5], [5, 7], [7, 12], [12, 14], [14, 17]].forEach(([a, b], i) => {
     const [k, name] = SPS[i], v = s["sp_" + k];
     fl(R(a, b, y, h), [name, "\n", cb(v === "精", "精", 7), cb(v === "普", "普", 7), cb(v === "缺", "缺")], { size: 11, align: "c", pad: 2 });
   }); y += h;
   // 專業證照
-  h = 40;
+  h = 62;
   label(R(0, 2, y, h), "專業證照"); value(R(2, 17, y, h), s.certText, { size: 12.5, align: "l", pad: 8, lh: 1.35 }); y += h;
-  // AI 使用經驗
-  h = 34;
-  label(R(0, 2, y, h * 2), "AI使用經驗");
-  AIS.forEach(([name, key], i) => {
-    const r = i % 2 ? R(9, 17, y + (i >> 1) * h, h) : R(2, 9, y + (i >> 1) * h, h), used = has(s.aiUsed, name), nw = 78;
-    frame(r); P.flow({ x: r.x, y: r.y, w: nw, h }, [cb(used, name)], { size: 11.5, pad: 8 });
-    text({ x: r.x + nw, y: r.y, w: r.w - nw - 8, h }, used ? (s[key] || []).join("、") : "", { size: 11, color: PEN, align: "l", pad: 4, lh: 1.25, min: 6.5 });
-  });
-  y += h * 2;
   outer(P, top, y); footer(P, s, 1);
 }
 
@@ -975,9 +1039,19 @@ function page2(P, s, sigImg) {
   text({ x: GX[17] - 300, y, w: 300, h: 20 }, "姓名：" + (s.name || "＿＿＿＿＿＿"), { size: 11.5, align: "r", pad: 0 });
   y += 24; const top = y; let h;
   const q = { size: 11.5, align: "l", pad: 8 }, a = { size: 12, pad: 10 };
+  // AI 工具使用調查：直欄是四個 AI，橫列是頻率、三個等級與程度
+  h = 22; label(R(0, 17, y, h), "AI 工具使用調查", { fill: SHADE, bold: true, size: 12 }); y += h;
+  { const x0 = GX[2], cw = (GX[17] - GX[2]) / 4, cell = (i, hh) => ({ x: x0 + i * cw, y, w: cw, h: hh }), v = { size: 10.5, min: 6.5, pad: 5, lh: 1.2 };
+    const row = (hh, name, fn, o) => { label(R(0, 2, y, hh), name, { size: 11 }); AIS.forEach(([id], i) => value(cell(i, hh), fn(id), { ...v, ...o })); y += hh; };
+    h = 20; label(R(0, 2, y, h), "", {}); AIS.forEach(([, name], i) => label(cell(i, h), name, { size: 11.5, bold: true })); y += h;
+    row(20, "使用頻率", id => [s["aiFreq_" + id], !aiNone(s, id) && has(s["aiPaid_" + id], "付費版") ? "付費版" : ""].filter(Boolean).join("・"), { size: 11.5 });
+    [28, 28, 20].forEach((hh, t) => row(hh, `${TIERS[t]}（${t + 1}）`, id => aiNone(s, id) ? "" : (s[`ai_${id}_${t + 1}`] || []).join("、"), { align: "l", pad: 7 }));
+    row(18, "程度（0～3）", id => { const n = aiLevel(s, id); return n ? `${n}　${TIERS[n - 1]}` : "0"; }, { size: 11.5 });
+    h = 20; label(R(0, 2, y, h), "下指令方式", { size: 11 });
+    fl(R(2, 17, y, h), [...PROMPTS.map(([name]) => cb(has(s.aiPrompt, name), name, 12)), { gap: 6 }, "共勾", { v: String((s.aiPrompt || []).length), w: 20 }, "項（滿分 5）"], { size: 11, pad: 8 }); y += h; }
   h = 28; label(R(0, 17, y, h), "請100字內簡單的自我介紹職業經歷", { fill: SHADE, bold: true }); y += h;
-  h = 215; value(R(0, 17, y, h), s.intro, { size: 13.5, align: "l", valign: "t", pad: 12, lh: 1.7 }); y += h;
-  h = 30;
+  h = 96; value(R(0, 17, y, h), s.intro, { size: 13.5, min: 7, align: "l", valign: "t", pad: 10, lh: 1.6 }); y += h;
+  h = 28;
   label(R(0, 6, y, h), "工作場所全面禁菸，可否配合？", q); fl(R(6, 17, y, h), [cb(s.noSmoke === "可", "可", 20), cb(s.noSmoke === "否", "否")], a); y += h;
   label(R(0, 6, y, h), "你曾否在本公司服務過?", q);
   fl(R(6, 17, y, h), [cb(s.workedBefore === "有", "有", 16), cb(s.workedBefore === "無", "無", 16), "如有，請詳述：", { v: s.workedBefore === "有" ? s.workedBeforeNote : "", u: false }], a); y += h;
@@ -1004,7 +1078,7 @@ function page2(P, s, sigImg) {
   h = 58;
   fl(R(0, 17, y, h), ["請依照個人觀點排序：1最為重要，然後依序填入2,3,…...5(最不重要)", "\n",
     ...RANKS.flatMap(r => [{ v: s.rank.includes(r) ? String(s.rank.indexOf(r) + 1) : "", w: 34 }, r, { gap: 20 }])], { size: 12, pad: 10, lh: 1.8 }); y += h;
-  h = 140;
+  h = 134;
   const sd = (s.startDate || "").split("-"), study = s.study === "是", emp = s.employed === "是", ref = s.refCheck === "可", nf = s.field === "無法接受";
   fl(R(0, 17, y, h), [
     "1.是否有進修計畫？", { gap: 8 }, cb(s.study === "否", "否"), cb(study, "是", 0), "，預計於", { v: study && s.studyN ? `${s.studyN} ${s.studyUnit}` : "", w: 46 }, study && s.studyN ? "後進修" : "月/年後進修", { v: study ? s.studyWhat : "", w: 120 }, "學位/證照", "\n",
@@ -1012,10 +1086,10 @@ function page2(P, s, sigImg) {
     "3.可否查詢您曾服務過的公司？", { gap: 8 }, cb(s.refCheck === "否", "否"), cb(ref, "可", 0), "，查詢電話：", { v: ref ? s.refTel : "", w: 100 }, " 公司名：", { v: ref ? s.refCompany : "", w: 110 }, "\n",
     "4.可否接受外勤任務安排？", { gap: 8 }, cb(s.field === "可接受", "可接受", 16), cb(nf, "無法接受", 0), "，原因", { v: nf ? s.fieldReason : "", w: 250 }, "\n",
     "5.若錄取，最快能夠報到的日期：", { v: sd[1] ? String(+sd[1]) : "", w: 36 }, "月", { v: sd[2] ? String(+sd[2]) : "", w: 36 }, "日"
-  ], { size: 12, pad: 10, lh: 2.05 }); y += h;
-  h = 150;
+  ], { size: 12, pad: 10, lh: 1.95 }); y += h;
+  h = 124;
   { const r = R(0, 17, y, h); frame(r); text(r, CONSENT, { size: 10.2, align: "l", pad: 10, lh: 1.62 }); } y += h;
-  h = 78;
+  h = 72;
   { const r = R(0, 17, y, h); frame(r);
     text({ x: r.x + 12, y: r.y, w: 60, h }, "簽名：", { size: 13, align: "l", pad: 0 });
     const sx = r.x + 62, sw = 250, by = r.y + h - 16;
@@ -1111,7 +1185,7 @@ function start(data) {
   state = Object.assign(base, local, hot);
   if (!Array.isArray(state.jobs) || !state.jobs.length) state.jobs = [newJob()];
   state.jobs = state.jobs.slice(0, MAX_JOBS).map(j => Object.assign(newJob(), j));
-  for (const k of ["workType", "shifts", "commute", "cond", "career", "rank", "aiUsed", ...AIS.map(a => a[1])]) if (!Array.isArray(state[k])) state[k] = [];
+  for (const k of ["workType", "shifts", "commute", "cond", "career", "rank", ...AI_KEYS]) if (!Array.isArray(state[k])) state[k] = [];
   const old = Object.assign({}, local, hot);            // 舊草稿的欄位換到新欄位
   if (!state.sp_art && old.pc_art) state.sp_art = old.pc_art;
   if (!state.sp_doc && old.pc_word) state.sp_doc = old.pc_word;
@@ -1120,9 +1194,9 @@ function start(data) {
     const lvKey = { "電腦軟體應用": "lv_pc", "餐旅服務技術士": "lv_hosp", "西餐烹調技術士": "lv_west", "中餐烹調技術士": "lv_chi", "烘焙食品技術士": "lv_bake" };
     state.certText = old.certs.map(c => c === "其他" ? (old.certOther || "") : (old[lvKey[c]] ? old[lvKey[c]] + "級" : "") + c).filter(Boolean).join("、");
   }
-  for (const k of ["certs", "certOther", "lv_pc", "lv_hosp", "lv_west", "lv_chi", "lv_bake", "pc_art", "pc_web", "pc_excel", "pc_word", "pc_net"]) delete state[k];
+  for (const k of ["certs", "certOther", "lv_pc", "lv_hosp", "lv_west", "lv_chi", "lv_bake", "pc_art", "pc_web", "pc_excel", "pc_word", "pc_net", "aiUsed", "ai_chatgpt", "ai_claude", "ai_gemini", "ai_grok"]) delete state[k];
   state.rank = [...new Set(state.rank.map(r => ({ "公司收入": "薪資收入", "作業品質": "工作品質" })[r] || r))].filter(r => RANKS.includes(r));
-  const oldSlots = old.slotV !== 2;                    // 舊草稿一格代表一小時，現在一格是一個整點，補上結束的那個整點
+  const sv = old.slotV;                                // 沒有＝一格一小時，2＝一格一個整點，3＝一格兩小時
   for (const [key, f, t] of [["wdSlots", "wdFrom", "wdTo"], ["weSlots", "weFrom", "weTo"]]) {   // 舊草稿的起迄時間轉成時段
     if (!Array.isArray(state[key])) state[key] = [];
     if (!state[key].length && state[f] && state[t]) {
@@ -1130,9 +1204,13 @@ function start(data) {
       for (let h = a; h < b; h++) state[key].push(h);
     }
     state[f] = state[t] = "";
-    if (oldSlots) state[key] = [...new Set(state[key].flatMap(h => [h, h + 1]))].sort((a, b) => a - b);
+    if (sv !== 3) {                                    // 舊草稿換成兩小時一格：這兩小時裡有選到任何一段就算
+      let a = state[key]; if (sv !== 2) a = a.flatMap(h => [h, h + 1]);
+      state[key] = HOURS.filter(h => (a.includes(h) && a.includes(h + 1)) || (a.includes(h + 1) && a.includes(h + 2)));
+    }
     state[key] = state[key].filter(h => HOURS.includes(h));   // 只保留目前開放的時段
   }
+  state.slotV = 3;
   buildStatic(); renderJobs(); wire(); drawSignature(); refresh();
   if (state.step >= STEPS) generate();
   if (inClaude) window.claude.use("downloads").then(d => { dl = d; if (state.step >= STEPS) updateSaveUi(); }).catch(() => {});
