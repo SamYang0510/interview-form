@@ -572,7 +572,7 @@ function renderJobs() {
       <div class="opts"><button type="button" class="opt" id="j${i}_current" data-cur="${i}" aria-pressed="${j.current ? "true" : "false"}"><i></i><span>目前仍在職</span></button></div>
       <div class="lrow"><span class="lab">合計年資</span><output class="auto" id="j${i}_ten" aria-live="polite"></output></div>
       <div class="row">${f("dept", "任職部門")}${f("title", "職稱")}</div>
-      <div class="row">${f("monthly", "月薪（元）", 'inputmode="numeric"')}${f("yearly", "年薪（元）", 'inputmode="numeric"')}</div>
+      <div class="row" style="align-items:end">${f("monthly", "月薪（扣除獎金與加班費）", 'inputmode="numeric" placeholder="元"')}${f("yearly", "年薪（含年終）", 'inputmode="numeric" placeholder="元"')}</div>
       <div class="row">${f("bossName", "直屬主管 姓名")}${f("bossTitle", "直屬主管 職稱")}</div>
       ${f("bossTel", "直屬主管 電話", 'inputmode="tel"')}`;
     box.append(c);
@@ -900,9 +900,12 @@ function page1(P, s) {
   y += H4;
   // 工作經歷
   h = 26; label(R(0, 17, y, h), "工作經歷 〈請以最近一份工作為先後順序列出，包括現在在職工作〉", { fill: SHADE, bold: true }); y += h;
-  h = 36;
+  h = 42;
   label(R(0, 3, y, h), "工作期間\n〈起迄〉"); label(R(3, 5, y, h), "合計\n年資"); label(R(5, 9, y, h), "公司〈機關〉名稱");
-  label(R(9, 12, y, h), "任職部門/\n職稱"); label(R(12, 14, y, h), "薪給"); label(R(14, 17, y, h), "直屬主管"); y += h;
+  label(R(9, 12, y, h), "任職部門/\n職稱"); label(R(14, 17, y, h), "直屬主管");
+  { const r = R(12, 14, y, h); frame(r); text({ x: r.x, y: r.y + 2, w: r.w, h: 17 }, "薪給", { size: 11.5 });
+    text({ x: r.x, y: r.y + 18, w: r.w, h: 23 }, "月薪扣除獎金與加班費\n年薪含年終", { size: 8, pad: 2, min: 6, lh: 1.3 }); }
+  y += h;
   h = 29;
   for (let i = 0; i < 5; i++) {
     const j = s.jobs[i] || {}, nb = { u: false };
