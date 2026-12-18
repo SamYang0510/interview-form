@@ -154,7 +154,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><span class="co">牧石餐飲</span><h1>面試人員資料表</h1></div>
+    <div class="brand"><h1>面試人員資料表</h1></div>
     <div class="steps" id="steps"></div>
     <p class="where" id="where"></p>
   </div>
@@ -991,7 +991,7 @@ function page2(P, s, sigImg) {
   outer(P, top, y); footer(P, s, 2);
 }
 function outer(P, top, bottom) { const c = P.ctx; c.strokeStyle = INK; c.lineWidth = 1.8; c.strokeRect(GX[0], top, GX[17] - GX[0], bottom - top); }
-function footer(P, s, n) { P.text({ x: GX[0], y: A4.h - 26, w: GX[17] - GX[0], h: 16 }, `牧石餐飲　面試人員資料表　第 ${n} 頁，共 2 頁`, { size: 9, color: "#666666", align: "r", pad: 0 }); }
+function footer(P, s, n) { P.text({ x: GX[0], y: A4.h - 26, w: GX[17] - GX[0], h: 16 }, `面試人員資料表　第 ${n} 頁，共 2 頁`, { size: 9, color: "#666666", align: "r", pad: 0 }); }
 
 function loadImage(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
 async function renderPages(s) {
